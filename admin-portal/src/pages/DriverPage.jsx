@@ -45,7 +45,7 @@ export default function DriverPage() {
         setGpBus(myDriver.assigned_bus_id);
         setRcBus(myDriver.assigned_bus_id);
       }
-    }).catch(() => {});
+    }).catch(() => toast.error('Could not load your driver dashboard.'));
   }, [user]);
 
   if (loading) return <div className="loading-center"><div className="spinner" /></div>;
@@ -119,11 +119,11 @@ export default function DriverPage() {
                     </div>
                     <div>
                       <h3>{driver.name}</h3>
-                      <p style={{ fontSize: '0.85rem' }}>{driver.license_number}</p>
+                      {driver.license_number && !driver.license_number.startsWith('DEMO-LIC-') && <p style={{ fontSize: '0.85rem' }}>{driver.license_number}</p>}
                     </div>
                     <div style={{ marginLeft: 'auto', textAlign: 'right' }}>
                       <div style={{ fontSize: '1.5rem', fontWeight: '800', fontFamily: 'Space Grotesk' }}>{driver.bus_number || '—'}</div>
-                      <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>Assigned Bus</div>
+                      <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{driver.bus_number ? 'Assigned Bus' : 'No assigned bus'}</div>
                     </div>
                   </div>
                 </div>

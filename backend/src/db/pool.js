@@ -16,12 +16,20 @@ async function applyFleetExpansion(db, useExternal) {
     await db.exec(migration);
   }
   await applyStudentSchema(db);
+  await applyDriverSchema(db);
 
   const demoDriverHash = await bcrypt.hash('Driver1', 10);
   await db.query(
-    `UPDATE users SET password_hash = $1 WHERE email LIKE 'driver%@example.test'`,
+    `UPDATE users SET password_hash = $1 WHERE email LIKE 'driver%@example.test' AND driver_code IS NULL`,
     [demoDriverHash]
   );
+}
+
+async function applyDriverSchema(db) {
+  await db.query(`ALTER TABLE users
+    ADD COLUMN IF NOT EXISTS driver_code VARCHAR(50) UNIQUE,
+    ADD COLUMN IF NOT EXISTS driver_account VARCHAR(255) UNIQUE`);
+  await db.query('ALTER TABLE drivers ALTER COLUMN license_number DROP NOT NULL');
 }
 
 async function applyStudentSchema(db) {
@@ -32,6 +40,25 @@ async function applyStudentSchema(db) {
     ADD COLUMN IF NOT EXISTS address_location VARCHAR(255),
     ADD COLUMN IF NOT EXISTS local_test BOOLEAN NOT NULL DEFAULT FALSE`);
 
+}
+
+async function configureStaff(db) {
+  const accounts = [
+    ['ADMIN', '23ec094@kpriet.ac.in', process.env.STAFF_ADMIN_PASSWORD],
+    ['AO', 'riyashmoorthy@gmail.com', process.env.STAFF_AO_PASSWORD],
+  ];
+  for (const [role, email, password] of accounts) {
+    if (!password) continue;
+    const { rows } = await db.query(
+      'SELECT id, password_hash FROM users WHERE role = $1 AND email = $2 AND is_active',
+      [role, email]
+    );
+    if (rows.length !== 1) throw Error(`Expected one active ${role} account`);
+    if (!await bcrypt.compare(password, rows[0].password_hash)) {
+      await db.query('UPDATE users SET password_hash = $1, updated_at = NOW() WHERE id = $2',
+        [await bcrypt.hash(password, 12), rows[0].id]);
+    }
+  }
 }
 
 async function getDb() {
@@ -172,6 +199,7 @@ async function getDb() {
     }
 
     await applyFleetExpansion(dbInstance, useExternal);
+    await configureStaff(dbInstance);
     return dbInstance;
   })();
 
@@ -186,6 +214,7 @@ async function getDb() {
 const pool = {
   getDb,
   applyStudentSchema,
+  applyDriverSchema,
   query: async (text, params) => {
     const db = await getDb();
     return db.query(text, params);

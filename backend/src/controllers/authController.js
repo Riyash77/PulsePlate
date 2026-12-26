@@ -15,13 +15,18 @@ const signIn = async (req, res, studentPortal) => {
       ? await pool.query(
         `SELECT u.id, u.password_hash, u.role, u.name, u.phone, s.portal_email AS email, s.local_test
          FROM students s JOIN users u ON u.id = s.user_id
-         WHERE s.portal_email = $1 AND u.role = 'STUDENT' AND u.is_active`, [address])
+         WHERE (s.portal_email = $1 OR s.roll_number = $2) AND s.portal_email IS NOT NULL
+           AND u.role = 'STUDENT' AND u.is_active`, [address, address.toUpperCase()])
       : await pool.query(
-        `SELECT * FROM users WHERE email = $1 AND is_active
-         AND NOT EXISTS (SELECT 1 FROM students WHERE user_id = users.id AND portal_email IS NOT NULL)`,
-        [address]);
+        `SELECT u.id, u.password_hash, u.role, u.name, u.phone,
+                COALESCE(u.driver_account, u.email) AS email, u.driver_code IS NOT NULL AS local_test
+         FROM users u WHERE u.role <> 'STUDENT' AND u.is_active AND
+          ((u.driver_code IS NULL AND u.email = $1) OR
+           (u.role = 'DRIVER' AND (u.driver_account = $1 OR u.driver_code = $2)
+            AND EXISTS (SELECT 1 FROM drivers d WHERE d.user_id = u.id AND d.is_active)))`,
+        [address, address.toUpperCase()]);
 
-    if (result.rows.length === 0) {
+    if (result.rows.length !== 1) {
       return res.status(401).json({ error: 'Invalid credentials' });
     }
 
@@ -82,7 +87,7 @@ const studentLogin = (req, res) => signIn(req, res, true);
 const getMe = async (req, res) => {
   try {
     const result = await pool.query(
-      `SELECT u.id, COALESCE(s.portal_email, u.email) AS email, u.role, u.name, u.phone, u.created_at
+      `SELECT u.id, COALESCE(s.portal_email, u.driver_account, u.email) AS email, u.role, u.name, u.phone, u.created_at
        FROM users u LEFT JOIN students s ON s.user_id = u.id WHERE u.id = $1 AND u.is_active`,
       [req.user.id]
     );

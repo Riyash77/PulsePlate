@@ -82,9 +82,9 @@ export default function BusDetailPage() {
         <div className="avatar">{bus.driver_name?.charAt(0) || '?'}</div>
         <div style={{ flex: 1 }}>
           <div style={{ fontWeight: '600', fontSize: '0.9rem' }}>{bus.driver_name || 'No driver'}</div>
-          <div style={{ fontSize: '0.78rem', color: 'var(--text-2)', marginTop: '2px' }}>
-            {bus.license_number} · {bus.driver_phone}
-          </div>
+          {bus.driver_phone && <div style={{ fontSize: '0.78rem', color: 'var(--text-2)', marginTop: '2px' }}>
+            {bus.driver_phone}
+          </div>}
         </div>
         <div className={`status-pill ${bus.driver_present ? 'inside' : 'outside'}`} style={{ fontSize: '0.72rem', padding: '4px 10px' }}>
           {bus.driver_present ? 'Present' : 'Absent'}

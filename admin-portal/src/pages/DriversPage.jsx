@@ -44,11 +44,11 @@ export default function DriversPage() {
             <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', fontSize: '0.85rem' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                 <CreditCard size={14} color="var(--text-muted)" style={{ flexShrink: 0 }} />
-                <span style={{ fontFamily: 'monospace', color: 'var(--text-accent)', fontSize: '0.8rem' }}>{driver.license_number}</span>
+                <span style={{ fontFamily: 'monospace', color: 'var(--text-accent)', fontSize: '0.8rem' }}>{driver.license_number?.startsWith('DEMO-LIC-') ? 'License not recorded' : driver.license_number}</span>
               </div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                 <Phone size={14} color="var(--text-muted)" style={{ flexShrink: 0 }} />
-                <span style={{ color: 'var(--text-secondary)' }}>{driver.phone}</span>
+                <span style={{ color: 'var(--text-secondary)' }}>{driver.phone || 'Contact not recorded'}</span>
               </div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                 <Bus size={14} color="var(--text-muted)" style={{ flexShrink: 0 }} />

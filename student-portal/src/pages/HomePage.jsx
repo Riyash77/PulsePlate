@@ -1,6 +1,6 @@
 import { useEffect, useState, useRef } from 'react';
 import { Link } from 'react-router-dom';
-import api from '../lib/api';
+import api, { MOCK_MODE } from '../lib/api';
 import { useAuth } from '../contexts/AuthContext';
 import { Bus, MapPin, User, Clock, Navigation } from 'lucide-react';
 import { format } from 'date-fns';
@@ -42,7 +42,7 @@ export default function HomePage() {
 
   useEffect(() => {
     fetchProfile();
-    if (import.meta.env.VITE_MOCK_MODE === 'true') return;
+    if (MOCK_MODE) return;
     const socket = io(SOCKET_URL);
 
     socket.on('attendance_update', ({ bus }) => {

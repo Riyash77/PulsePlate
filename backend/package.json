@@ -7,7 +7,8 @@
     "start": "node src/index.js",
     "dev": "nodemon src/index.js",
     "setup-db": "node src/db/setup.js",
-    "import-students": "node src/db/importStudents.js"
+    "import-students": "node src/db/importStudents.js",
+    "import-drivers": "node src/db/importDrivers.js"
   },
   "keywords": [
     "kpriet",

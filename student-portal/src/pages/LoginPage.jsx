@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import toast from 'react-hot-toast';
-import { Bus, Eye, EyeOff, User } from 'lucide-react';
+import { Bus, Eye, EyeOff } from 'lucide-react';
 
 export default function LoginPage() {
   const [email, setEmail] = useState('');
@@ -30,19 +30,6 @@ export default function LoginPage() {
     }
   };
 
-  const fillDemo = (demoEmail, demoPw) => {
-    setEmail(demoEmail);
-    setPassword(demoPw);
-  };
-
-  const DEMO_STUDENTS = [
-    { label: 'Arun (Bus 2)', email: 'student2@kpriet.ac.in', pw: 'Student1' },
-    { label: 'Priya (Bus 1)', email: 'student1@kpriet.ac.in', pw: 'Student1' },
-    { label: 'Deepa (Bus 3)', email: 'student3@kpriet.ac.in', pw: 'Student1' },
-    { label: 'Vijay (Bus 1)', email: 'student4@kpriet.ac.in', pw: 'Student1' },
-    { label: 'Kavitha (Bus 2)', email: 'student5@kpriet.ac.in', pw: 'Student1' },
-  ];
-
   return (
     <main className="sign-in">
       <section className="campus">
@@ -69,8 +56,8 @@ export default function LoginPage() {
         <p>Sign in with your college account.</p>
         <form onSubmit={handleSubmit}>
         <div className="form-group">
-          <label className="label" htmlFor="email">Email</label>
-          <input className="input" id="email" autoComplete="username" type="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="your@kpriet.ac.in" required />
+          <label className="label" htmlFor="email">College email or roll number</label>
+          <input className="input" id="email" autoComplete="username" type="text" value={email} onChange={e => setEmail(e.target.value)} placeholder="Email or roll number" required />
         </div>
         <div className="form-group" style={{ position: 'relative' }}>
           <label className="label" htmlFor="password">Password</label>
@@ -84,29 +71,6 @@ export default function LoginPage() {
           {loading ? 'Signing in...' : 'Sign In'}
         </button>
         </form>
-        {import.meta.env.VITE_MOCK_MODE === 'true' && <details>
-          <summary>Demo accounts</summary>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '6px' }}>
-            {DEMO_STUDENTS.map(s => (
-              <button
-                key={s.email}
-                type="button"
-                className="btn btn-ghost"
-                style={{
-                  fontSize: '0.74rem',
-                  padding: '6px 8px',
-                  justifyContent: 'center',
-                  background: email === s.email ? 'var(--surface)' : 'rgba(255,255,255,0.03)',
-                  borderColor: email === s.email ? '#087b76' : 'var(--border)',
-                }}
-                onClick={() => fillDemo(s.email, s.pw)}
-              >
-                <User size={12} style={{ marginRight: '4px' }} />
-                {s.label}
-              </button>
-            ))}
-          </div>
-        </details>}
       </section>
     </main>
   );

@@ -5,10 +5,9 @@ import Sidebar from '../components/Sidebar';
 import { Bell } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { io } from 'socket.io-client';
-import api from '../lib/api';
+import api, { MOCK_MODE } from '../lib/api';
 
 const SOCKET_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
-const mockMode = import.meta.env.VITE_MOCK_MODE === 'true';
 
 export default function DashboardLayout() {
   const { user, loading } = useAuth();
@@ -17,7 +16,7 @@ export default function DashboardLayout() {
 
   useEffect(() => {
     if (!user) return;
-    const socket = io(SOCKET_URL, { autoConnect: !mockMode });
+    const socket = io(SOCKET_URL, { autoConnect: !MOCK_MODE });
     socket.on('connect', () => setConnected(true));
     socket.on('disconnect', () => setConnected(false));
 
@@ -78,7 +77,7 @@ export default function DashboardLayout() {
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
             <div className={`live-dot ${connected ? '' : 'waiting'}`}>
-              {mockMode ? 'Demo' : connected ? 'Live' : 'Connecting'}
+              {MOCK_MODE ? 'Test mode' : connected ? 'Live' : 'Connecting'}
             </div>
             {pendingCount > 0 && (
               <Link to="/gate-passes" aria-label={`${pendingCount} pending gate passes`} style={{ position: 'relative' }}>

@@ -62,7 +62,7 @@ Keep workbooks private; never publish them in Git, static assets, or a frontend 
    `Name`, `Year`, `Roll.no`, `Address location`, `Bus no`, `Gmail account`, `Password`, `Dep`.
 3. From `backend`, run `npm run import-students -- local`. Wait for the imported count before starting the backend.
 4. Start both services normally. Open `http://localhost:3002` on this machine.
-   Enter the workbook college email and exact password (case-sensitive roll number for the local test roster).
+   Enter the workbook college email or roll number and exact password (case-sensitive roll number for the local test roster).
    Do not expose this test environment through tunnels or use these passwords on real accounts.
 
 The import hashes passwords, archives the five demo logins and maps each bus number to the fleet.
@@ -98,12 +98,27 @@ python demo_simulator.py
 
 ---
 
-## Demo Credentials
+## Staff and driver setup
+
+Normal portal builds always use the backend. Mock responses require both Vite test mode
+and `VITE_MOCK_MODE=true`. No sign-in shortcuts are shown.
+
+To initialize or rotate the primary admin and AO passwords, set `STAFF_ADMIN_PASSWORD`
+and `STAFF_AO_PASSWORD` as backend-only environment secrets. Restart the API and make
+a database request. Remove the overrides after the credentials have been saved.
+Never put passwords in frontend variables. Use distinct, strong passwords in production.
+
+With the local backend stopped, run `npm run import-drivers` from `backend` to import
+`Driver's database.xlsx`. This hashes the Password column, matches main drivers by
+Assigned bus and creates unassigned substitute accounts. Restart the backend and use
+the staff portal on `http://localhost:3001` with Account or Driver ID and the exact
+Password from the same row. These test accounts are localhost-only. Reimport after
+editing the workbook. A changed bus assignment for an existing ID requires review.
+
+### Seed accounts for isolated testing
 
 | Role    | Email                       | Password   |
 |---------|-----------------------------|------------|
-| AO      | riyashmoorthy@gmail.com     | AO@KPRIET  |
-| Admin 1 | 23ec094@kpriet.ac.in        | 23EC094    |
 | Admin 2 | 23ec115@kpriet.ac.in        | 23EC115    |
 | Admin 3 | 23ecl03@kpriet.ac.in        | 23ECL03    |
 | Driver  | driver1@kpriet.ac.in        | Driver1    |

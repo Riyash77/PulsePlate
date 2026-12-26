@@ -34,16 +34,6 @@ export default function LoginPage() {
     }
   };
 
-  const fillDemo = (role) => {
-    const demos = {
-      AO: { email: 'riyashmoorthy@gmail.com', password: 'AO@KPRIET' },
-      ADMIN: { email: '23ec094@kpriet.ac.in', password: '23EC094' },
-      DRIVER: { email: 'driver1@kpriet.ac.in', password: 'Driver1' },
-    };
-    setEmail(demos[role].email);
-    setPassword(demos[role].password);
-  };
-
   return (
     <main className="sign-in">
       <section className="campus">
@@ -70,13 +60,13 @@ export default function LoginPage() {
         <p>Sign in with your transport account.</p>
         <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
           <div className="form-group">
-            <label className="form-label" htmlFor="email">Email / Username</label>
+            <label className="form-label" htmlFor="email">Staff email, driver account or driver ID</label>
             <div style={{ position: 'relative' }}>
               <User size={16} style={{ position: 'absolute', left: '14px', top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)' }} />
               <input
                 className="form-input"
                 id="email" autoComplete="username" type="text"
-                placeholder="Enter your email"
+                placeholder="Email or driver ID"
                 value={email}
                 onChange={e => setEmail(e.target.value)}
                 style={{ paddingLeft: '40px' }}
@@ -109,21 +99,6 @@ export default function LoginPage() {
             {loading ? 'Signing in...' : 'Sign In'}
           </button>
         </form>
-        <details>
-          <summary>Demo accounts</summary>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3,1fr)', gap: '8px' }}>
-              {['AO', 'ADMIN', 'DRIVER'].map(role => (
-                <button
-                  key={role}
-                  className="btn btn-ghost btn-sm"
-                  onClick={() => fillDemo(role)}
-                  style={{ justifyContent: 'center', fontSize: '0.75rem' }}
-                >
-                  {role}
-                </button>
-              ))}
-            </div>
-        </details>
       </section>
     </main>
   );

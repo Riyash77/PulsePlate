@@ -5,7 +5,8 @@ const bcrypt = require('bcryptjs');
 const pool = require('./pool');
 
 function readRoster(file, local) {
-  const rows = JSON.parse(execFileSync('python', [path.join(__dirname, 'readStudents.py'), file],
+  const rows = JSON.parse(execFileSync('python', [path.join(__dirname, 'readRoster.py'), file,
+    'name', 'year', 'roll.no', 'address location', 'bus no', 'gmail account', 'password', 'dep'],
     { encoding: 'utf8', maxBuffer: 16 * 1024 * 1024 }));
   if (!rows.length) throw Error('Empty roster');
   const rolls = new Set();

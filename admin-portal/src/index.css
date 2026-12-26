@@ -696,8 +696,6 @@ button.nav-item { font-family: inherit; background: none; width: 100%; border: 0
 .access p { color: #52677b; font-size: .9rem; margin-bottom: 30px; }
 .access input, .access .btn-primary { min-height: 46px; border-radius: 10px; }
 .access input { background: #f8fafc; border: 1px solid #ccd7e2; }
-.access details { border-top: 1px solid #dde6ed; margin-top: 26px; }
-.access summary { font-size: .82rem; font-weight: 600; padding: 16px 0; cursor: pointer; }
 @media (max-width: 760px) {
   #root:has(.sign-in) { padding: 14px; }
   .sign-in { display: block; width: min(100%,460px); }

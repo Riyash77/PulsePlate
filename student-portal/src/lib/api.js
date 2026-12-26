@@ -1,5 +1,4 @@
 import axios from 'axios';
-import { setupMock } from './mockApi';
 
 const rawUrl = import.meta.env.VITE_API_URL;
 const API_BASE = (rawUrl && !rawUrl.includes('PLACEHOLDER'))
@@ -12,8 +11,9 @@ const api = axios.create({
 });
 
 // Enable mock mode if explicitly requested
-const MOCK_MODE = import.meta.env.VITE_MOCK_MODE === 'true';
+export const MOCK_MODE = import.meta.env.MODE === 'test' && import.meta.env.VITE_MOCK_MODE === 'true';
 if (MOCK_MODE) {
+  const { setupMock } = await import('./mockApi');
   setupMock(api);
 }
 
