@@ -1,6 +1,7 @@
 -- ============================================================
 -- PULSE PLATE – Seed Data
 -- KPRIET College, Coimbatore
+-- database/fleet_expansion.sql adds buses 06-30 and their routes/drivers.
 -- ============================================================
 
 -- ============================================================
@@ -40,19 +41,19 @@ INSERT INTO users (id, email, password_hash, role, name, phone) VALUES
 -- ROUTES (Coimbatore areas near KPRIET)
 -- ============================================================
 INSERT INTO routes (id, route_name, description, stops) VALUES
-('10000000-0000-0000-0000-000000000001', 'Route 1 - Gandhipuram', 'Gandhipuram to KPRIET via Peelamedu',
+('10000000-0000-0000-0000-000000000001', 'Coimbatore - Gandhipuram', 'Gandhipuram to KPRIET via Peelamedu, Coimbatore',
  '[{"order":1,"name":"Gandhipuram","estimated_minutes":0},{"order":2,"name":"RS Puram","estimated_minutes":5},{"order":3,"name":"Peelamedu","estimated_minutes":15},{"order":4,"name":"Avinashi Road","estimated_minutes":22},{"order":5,"name":"KPRIET College","estimated_minutes":35}]'),
 
-('10000000-0000-0000-0000-000000000002', 'Route 2 - Ukkadam', 'Ukkadam to KPRIET via Saibaba Colony',
+('10000000-0000-0000-0000-000000000002', 'Coimbatore - Ukkadam', 'Ukkadam to KPRIET via Saibaba Colony, Coimbatore',
  '[{"order":1,"name":"Ukkadam","estimated_minutes":0},{"order":2,"name":"Saibaba Colony","estimated_minutes":8},{"order":3,"name":"Race Course","estimated_minutes":15},{"order":4,"name":"Peelamedu","estimated_minutes":22},{"order":5,"name":"KPRIET College","estimated_minutes":35}]'),
 
-('10000000-0000-0000-0000-000000000003', 'Route 3 - Singanallur', 'Singanallur to KPRIET',
+('10000000-0000-0000-0000-000000000003', 'Coimbatore - Singanallur', 'Singanallur to KPRIET, Coimbatore',
  '[{"order":1,"name":"Singanallur","estimated_minutes":0},{"order":2,"name":"Puliakulam","estimated_minutes":7},{"order":3,"name":"Hopes College","estimated_minutes":12},{"order":4,"name":"Peelamedu","estimated_minutes":18},{"order":5,"name":"KPRIET College","estimated_minutes":28}]'),
 
-('10000000-0000-0000-0000-000000000004', 'Route 4 - Podanur', 'Podanur to KPRIET via Ganapathy',
+('10000000-0000-0000-0000-000000000004', 'Coimbatore - Podanur', 'Podanur to KPRIET via Ganapathy, Coimbatore',
  '[{"order":1,"name":"Podanur","estimated_minutes":0},{"order":2,"name":"Ganapathy","estimated_minutes":10},{"order":3,"name":"Vadavalli","estimated_minutes":18},{"order":4,"name":"Kovaipudur","estimated_minutes":25},{"order":5,"name":"KPRIET College","estimated_minutes":38}]'),
 
-('10000000-0000-0000-0000-000000000005', 'Route 5 - Mettupalayam Road', 'Mettupalayam Road to KPRIET',
+('10000000-0000-0000-0000-000000000005', 'Coimbatore - Mettupalayam Road', 'Mettupalayam Road to KPRIET, Coimbatore',
  '[{"order":1,"name":"Mettupalayam Road","estimated_minutes":0},{"order":2,"name":"Kalapatti","estimated_minutes":10},{"order":3,"name":"Vilankurichi","estimated_minutes":18},{"order":4,"name":"Neelambur","estimated_minutes":25},{"order":5,"name":"KPRIET College","estimated_minutes":35}]');
 
 -- ============================================================

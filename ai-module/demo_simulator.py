@@ -9,23 +9,13 @@ Usage: python demo_simulator.py
 import requests
 import time
 import random
-import json
-from datetime import datetime
 
 API_BASE = "http://localhost:5000/api"
 
 # Demo credentials (use any authenticated user)
 LOGIN = {"email": "23ec094@kpriet.ac.in", "password": "23EC094"}
 
-# Demo bus IDs (matches seed data)
-BUSES = [
-    {"id": "30000000-0000-0000-0000-000000000001", "plate": "TN33AB1234", "bus": "Bus 01", "driver_id": "20000000-0000-0000-0000-000000000001"},
-    {"id": "30000000-0000-0000-0000-000000000002", "plate": "TN33CD5678", "bus": "Bus 02", "driver_id": "20000000-0000-0000-0000-000000000002"},
-    {"id": "30000000-0000-0000-0000-000000000003", "plate": "TN33EF9012", "bus": "Bus 03", "driver_id": "20000000-0000-0000-0000-000000000003"},
-    {"id": "30000000-0000-0000-0000-000000000004", "plate": "TN33GH3456", "bus": "Bus 04", "driver_id": "20000000-0000-0000-0000-000000000004"},
-    {"id": "30000000-0000-0000-0000-000000000005", "plate": "TN33IJ7890", "bus": "Bus 05", "driver_id": "20000000-0000-0000-0000-000000000005"},
-]
-
+BUSES = []
 token = None
 headers = {}
 
@@ -41,6 +31,34 @@ def login():
         return True
     except Exception as e:
         print(f"❌ Login failed: {e}")
+        return False
+
+
+def load_buses() -> bool:
+    global BUSES
+    try:
+        response = requests.get(f"{API_BASE}/buses", headers=headers, timeout=10)
+        response.raise_for_status()
+        buses = response.json()
+        if not isinstance(buses, list):
+            raise ValueError("Backend returned an invalid bus list")
+
+        BUSES = [
+            {
+                "id": bus["id"],
+                "plate": "".join(bus["vehicle_number"].split()),
+                "bus": bus["bus_number"],
+                "driver_id": bus.get("current_driver_id"),
+            }
+            for bus in buses
+            if bus.get("id") and bus.get("bus_number") and bus.get("vehicle_number")
+        ]
+        if not BUSES:
+            raise ValueError("No buses are configured in the database")
+        print(f"🚌 Loaded {len(BUSES)} buses from the backend")
+        return True
+    except (requests.RequestException, ValueError, KeyError) as e:
+        print(f"❌ Could not load buses: {e}")
         return False
 
 
@@ -136,7 +154,7 @@ def log_verification(bus: dict, log_id: str):
 def run_morning_scenario():
     """Simulate morning bus arrivals (8:00 - 8:45 window)"""
     print("\n🌅 MORNING ENTRY SCENARIO")
-    print("   Simulating buses arriving at campus gate...")
+    print(f"   Simulating {len(BUSES)} buses arriving at campus gate...")
     shuffled = BUSES.copy()
     random.shuffle(shuffled)
 
@@ -157,7 +175,7 @@ def run_morning_scenario():
 def run_evening_scenario():
     """Simulate evening bus exits"""
     print("\n🌆 EVENING EXIT SCENARIO")
-    print("   Simulating buses departing from campus...")
+    print(f"   Simulating {len(BUSES)} buses departing from campus...")
     shuffled = BUSES.copy()
     random.shuffle(shuffled)
 
@@ -204,16 +222,17 @@ if __name__ == "__main__":
     print("  PULSE PLATE – AI Demo Simulator")
     print("  KPRIET Smart Transport System")
     print("=" * 60)
-    print("\nScenarios:")
-    print("  1. Morning Entry (5 buses arriving)")
-    print("  2. Evening Exit (5 buses departing)")
-    print("  3. Continuous (random events)")
-    print("  4. Single event (interactive)")
-
     if not login():
         print("Cannot connect to backend. Make sure backend is running on port 5000.")
         exit(1)
+    if not load_buses():
+        exit(1)
 
+    print("\nScenarios:")
+    print(f"  1. Morning Entry ({len(BUSES)} buses arriving)")
+    print(f"  2. Evening Exit ({len(BUSES)} buses departing)")
+    print("  3. Continuous (random events)")
+    print("  4. Single event (interactive)")
     print("\nSelect scenario [1/2/3/4]: ", end="")
     try:
         choice = input().strip()
@@ -227,7 +246,7 @@ if __name__ == "__main__":
     elif choice == "3":
         run_continuous()
     elif choice == "4":
-        print("Select bus [1-5]: ", end="")
+        print(f"Select bus [1-{len(BUSES)}]: ", end="")
         bus_idx = int(input().strip()) - 1
         bus = BUSES[bus_idx % len(BUSES)]
         print("Event type [ENTRY/EXIT]: ", end="")

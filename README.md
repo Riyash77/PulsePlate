@@ -87,6 +87,11 @@ Edge Device (Camera) ──► Backend API (Node.js) ──► PostgreSQL
 
 ## Features
 
+### Demo Fleet and Locations
+- 30 seeded buses: 12 on Coimbatore routes, 6 on Tiruppur, 6 on Erode–Perundurai, and 6 on Mettupalayam routes.
+- The added routes and travel times are sample demo data; verify them against actual operating routes before deployment.
+- The fleet expansion is applied during database setup and when the backend starts, including for an existing seeded database.
+
 ### UI 1 – Admin Portal
 - 🔐 Role-based login (AO, Admin, Driver)
 - 📊 Live dashboard with bus/driver statistics

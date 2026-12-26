@@ -6,6 +6,23 @@ require('dotenv').config({ path: path.join(__dirname, '../../.env') });
 let dbInstance = null;
 let initPromise = null;
 
+async function applyFleetExpansion(db, useExternal) {
+  const migrationPath = path.join(__dirname, '../../../database/fleet_expansion.sql');
+  const migration = fs.readFileSync(migrationPath, 'utf8');
+
+  if (useExternal) {
+    await db.query(migration);
+  } else {
+    await db.exec(migration);
+  }
+
+  const demoDriverHash = await bcrypt.hash('Driver1', 10);
+  await db.query(
+    `UPDATE users SET password_hash = $1 WHERE email LIKE 'driver%@example.test'`,
+    [demoDriverHash]
+  );
+}
+
 async function getDb() {
   if (dbInstance) return dbInstance;
   if (initPromise) return initPromise;
@@ -143,6 +160,7 @@ async function getDb() {
       dbInstance = pglite;
     }
 
+    await applyFleetExpansion(dbInstance, useExternal);
     return dbInstance;
   })();
 

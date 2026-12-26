@@ -44,31 +44,60 @@ export const PASSWORDS = {
 // ── ROUTES ───────────────────────────────────────────────────────────────────
 export const ROUTES = [
   {
-    id: 1, route_name: 'Route A – Gandhipuram', description: 'Main city route via Gandhipuram',
+    id: 1, route_name: 'Coimbatore – Gandhipuram', description: 'Coimbatore city route via Gandhipuram',
     stops: ['KPRIET Campus', 'Saravanampatti', 'Singanallur', 'Gandhipuram', 'Town Hall'],
     distance_km: 18, estimated_duration_min: 45, is_active: true,
   },
   {
-    id: 2, route_name: 'Route B – RS Puram', description: 'South city route',
-    stops: ['KPRIET Campus', 'Peelamedu', 'Ramanathapuram', 'RS Puram', 'Railway Station'],
-    distance_km: 22, estimated_duration_min: 55, is_active: true,
+    id: 2, route_name: 'Coimbatore – Ukkadam', description: 'Ukkadam to KPRIET via Saibaba Colony, Coimbatore',
+    stops: ['Ukkadam', 'Saibaba Colony', 'Race Course', 'Peelamedu', 'KPRIET Campus'],
+    distance_km: 22, estimated_duration_min: 35, is_active: true,
   },
   {
-    id: 3, route_name: 'Route C – Ukkadam', description: 'East route via Ukkadam',
-    stops: ['KPRIET Campus', 'Kovaipudur', 'Ganapathy', 'Ukkadam', 'Podanur'],
-    distance_km: 16, estimated_duration_min: 40, is_active: true,
+    id: 3, route_name: 'Coimbatore – Singanallur', description: 'Singanallur to KPRIET, Coimbatore',
+    stops: ['Singanallur', 'Puliakulam', 'Hopes College', 'Peelamedu', 'KPRIET Campus'],
+    distance_km: 16, estimated_duration_min: 28, is_active: true,
   },
   {
-    id: 4, route_name: 'Route D – Pollachi Road', description: 'West route via Pollachi',
-    stops: ['KPRIET Campus', 'Sulur', 'Kinathukadavu', 'Pollachi Road', 'Annur'],
-    distance_km: 24, estimated_duration_min: 60, is_active: true,
+    id: 4, route_name: 'Coimbatore – Podanur', description: 'Podanur to KPRIET via Ganapathy, Coimbatore',
+    stops: ['Podanur', 'Ganapathy', 'Vadavalli', 'Kovaipudur', 'KPRIET Campus'],
+    distance_km: 24, estimated_duration_min: 38, is_active: true,
   },
   {
-    id: 5, route_name: 'Route E – Mettupalayam', description: 'North hill route',
+    id: 5, route_name: 'Coimbatore – Mettupalayam Road', description: 'Coimbatore north route via Mettupalayam Road',
     stops: ['KPRIET Campus', 'Kalapatti', 'Thudiyalur', 'Mettupalayam Road', 'Siruvani Rd'],
     distance_km: 20, estimated_duration_min: 50, is_active: true,
   },
+  {
+    id: 6, route_name: 'Tiruppur – Avinashi', description: 'Tiruppur to KPRIET via Avinashi',
+    stops: ['Tiruppur Old Bus Stand', 'Avinashi', 'Karumathampatti', 'Neelambur', 'KPRIET Campus'],
+    distance_km: 55, estimated_duration_min: 90, is_active: true,
+  },
+  {
+    id: 7, route_name: 'Erode – Perundurai', description: 'Perundurai to KPRIET via Avinashi',
+    stops: ['Perundurai', 'Avinashi', 'Karumathampatti', 'Neelambur', 'KPRIET Campus'],
+    distance_km: 75, estimated_duration_min: 105, is_active: true,
+  },
+  {
+    id: 8, route_name: 'Mettupalayam', description: 'Mettupalayam to KPRIET via Karamadai and Thudiyalur',
+    stops: ['Mettupalayam Bus Stand', 'Karamadai', 'Thudiyalur', 'Saravanampatti', 'KPRIET Campus'],
+    distance_km: 50, estimated_duration_min: 85, is_active: true,
+  },
 ];
+
+const routeIdForBus = (id) => {
+  if (id <= 12) return ((id - 1) % 5) + 1;
+  if (id <= 18) return 6;
+  if (id <= 24) return 7;
+  return 8;
+};
+
+const platePrefixForRoute = (routeId) => {
+  if (routeId <= 5) return 'TN 38 CB';
+  if (routeId === 6) return 'TN 39 TT';
+  if (routeId === 7) return 'TN 33 ER';
+  return 'TN 40 MT';
+};
 
 // ── DRIVERS ──────────────────────────────────────────────────────────────────
 export const DRIVERS = [
@@ -80,18 +109,44 @@ export const DRIVERS = [
   { id: 6, user_id: null, name: 'Govindasamy R', email: 'driver6@kpriet.ac.in', phone: '9876543215', license_number: 'TN38 20240006', experience_years: 9, is_present: true, is_active: true, assigned_bus_id: 6, assigned_bus_number: 'Bus 6', bus_number: 'Bus 6' },
   { id: 7, user_id: null, name: 'Marimuthu K', email: 'driver7@kpriet.ac.in', phone: '9876543216', license_number: 'TN38 20240007', experience_years: 11, is_present: false, is_active: true, assigned_bus_id: 7, assigned_bus_number: 'Bus 7', bus_number: 'Bus 7' },
   { id: 8, user_id: null, name: 'Sundaram A', email: 'driver8@kpriet.ac.in', phone: '9876543217', license_number: 'TN38 20240008', experience_years: 7, is_present: true, is_active: true, assigned_bus_id: 8, assigned_bus_number: 'Bus 8', bus_number: 'Bus 8' },
+  ...Array.from({ length: 22 }, (_, index) => {
+    const id = index + 9;
+    return {
+      id, user_id: null, name: `Demo Driver ${String(id).padStart(2, '0')}`,
+      email: `driver${String(id).padStart(2, '0')}@example.test`, phone: null,
+      license_number: `DEMO-LIC-${String(id).padStart(3, '0')}`,
+      experience_years: 3 + (id % 10), is_present: id % 6 !== 0, is_active: true,
+      assigned_bus_id: id, assigned_bus_number: `Bus ${id}`, bus_number: `Bus ${id}`,
+    };
+  }),
 ];
 
 // ── BUSES ────────────────────────────────────────────────────────────────────
 export const BUSES = [
-  { id: 1, bus_number: 'Bus 1', vehicle_number: 'TN 38 AB 1001', capacity: 52, status: 'INSIDE', route_id: 1, current_driver_id: 1, is_active: true, route_name: 'Route A – Gandhipuram', driver_name: 'Kumar Selvam', driver_phone: '9876543210', driver_present: true, last_entry_time: fmt(8, 22), last_exit_time: null },
-  { id: 2, bus_number: 'Bus 2', vehicle_number: 'TN 38 AB 1002', capacity: 48, status: 'INSIDE', route_id: 2, current_driver_id: 2, is_active: true, route_name: 'Route B – RS Puram', driver_name: 'Murugan Rajan', driver_phone: '9876543211', driver_present: true, last_entry_time: fmt(8, 35), last_exit_time: null },
-  { id: 3, bus_number: 'Bus 3', vehicle_number: 'TN 38 AB 1003', capacity: 52, status: 'INSIDE', route_id: 3, current_driver_id: 3, is_active: true, route_name: 'Route C – Ukkadam', driver_name: 'Senthil Kumar', driver_phone: '9876543212', driver_present: false, last_entry_time: fmt(8, 50), last_exit_time: null },
-  { id: 4, bus_number: 'Bus 4', vehicle_number: 'TN 38 AB 1004', capacity: 56, status: 'INSIDE', route_id: 4, current_driver_id: 4, is_active: true, route_name: 'Route D – Pollachi Road', driver_name: 'Arumugam P', driver_phone: '9876543213', driver_present: true, last_entry_time: fmt(8, 15), last_exit_time: null },
-  { id: 5, bus_number: 'Bus 5', vehicle_number: 'TN 38 AB 1005', capacity: 48, status: 'INSIDE', route_id: 5, current_driver_id: 5, is_active: true, route_name: 'Route E – Mettupalayam', driver_name: 'Velmurugan S', driver_phone: '9876543214', driver_present: true, last_entry_time: fmt(8, 40), last_exit_time: null },
-  { id: 6, bus_number: 'Bus 6', vehicle_number: 'TN 38 AB 1006', capacity: 52, status: 'OUTSIDE', route_id: 1, current_driver_id: 6, is_active: true, route_name: 'Route A – Gandhipuram', driver_name: 'Govindasamy R', driver_phone: '9876543215', driver_present: true, last_entry_time: fmt(8, 30, -1), last_exit_time: fmt(17, 10, -1) },
-  { id: 7, bus_number: 'Bus 7', vehicle_number: 'TN 38 AB 1007', capacity: 48, status: 'INSIDE', route_id: 2, current_driver_id: 7, is_active: true, route_name: 'Route B – RS Puram', driver_name: 'Marimuthu K', driver_phone: '9876543216', driver_present: false, last_entry_time: fmt(9, 5), last_exit_time: null },
-  { id: 8, bus_number: 'Bus 8', vehicle_number: 'TN 38 AB 1008', capacity: 52, status: 'INSIDE', route_id: 3, current_driver_id: 8, is_active: true, route_name: 'Route C – Ukkadam', driver_name: 'Sundaram A', driver_phone: '9876543217', driver_present: true, last_entry_time: fmt(8, 28), last_exit_time: null },
+  { id: 1, bus_number: 'Bus 1', vehicle_number: 'TN 38 AB 1001', capacity: 52, status: 'INSIDE', route_id: 1, current_driver_id: 1, is_active: true, route_name: 'Coimbatore – Gandhipuram', driver_name: 'Kumar Selvam', driver_phone: '9876543210', driver_present: true, last_entry_time: fmt(8, 22), last_exit_time: null },
+  { id: 2, bus_number: 'Bus 2', vehicle_number: 'TN 38 AB 1002', capacity: 48, status: 'INSIDE', route_id: 2, current_driver_id: 2, is_active: true, route_name: 'Coimbatore – Ukkadam', driver_name: 'Murugan Rajan', driver_phone: '9876543211', driver_present: true, last_entry_time: fmt(8, 35), last_exit_time: null },
+  { id: 3, bus_number: 'Bus 3', vehicle_number: 'TN 38 AB 1003', capacity: 52, status: 'INSIDE', route_id: 3, current_driver_id: 3, is_active: true, route_name: 'Coimbatore – Singanallur', driver_name: 'Senthil Kumar', driver_phone: '9876543212', driver_present: false, last_entry_time: fmt(8, 50), last_exit_time: null },
+  { id: 4, bus_number: 'Bus 4', vehicle_number: 'TN 38 AB 1004', capacity: 56, status: 'INSIDE', route_id: 4, current_driver_id: 4, is_active: true, route_name: 'Coimbatore – Podanur', driver_name: 'Arumugam P', driver_phone: '9876543213', driver_present: true, last_entry_time: fmt(8, 15), last_exit_time: null },
+  { id: 5, bus_number: 'Bus 5', vehicle_number: 'TN 38 AB 1005', capacity: 48, status: 'INSIDE', route_id: 5, current_driver_id: 5, is_active: true, route_name: 'Coimbatore – Mettupalayam Road', driver_name: 'Velmurugan S', driver_phone: '9876543214', driver_present: true, last_entry_time: fmt(8, 40), last_exit_time: null },
+  { id: 6, bus_number: 'Bus 6', vehicle_number: 'TN 38 AB 1006', capacity: 52, status: 'OUTSIDE', route_id: 1, current_driver_id: 6, is_active: true, route_name: 'Coimbatore – Gandhipuram', driver_name: 'Govindasamy R', driver_phone: '9876543215', driver_present: true, last_entry_time: fmt(8, 30, -1), last_exit_time: fmt(17, 10, -1) },
+  { id: 7, bus_number: 'Bus 7', vehicle_number: 'TN 38 AB 1007', capacity: 48, status: 'INSIDE', route_id: 2, current_driver_id: 7, is_active: true, route_name: 'Coimbatore – Ukkadam', driver_name: 'Marimuthu K', driver_phone: '9876543216', driver_present: false, last_entry_time: fmt(9, 5), last_exit_time: null },
+  { id: 8, bus_number: 'Bus 8', vehicle_number: 'TN 38 AB 1008', capacity: 52, status: 'INSIDE', route_id: 3, current_driver_id: 8, is_active: true, route_name: 'Coimbatore – Singanallur', driver_name: 'Sundaram A', driver_phone: '9876543217', driver_present: true, last_entry_time: fmt(8, 28), last_exit_time: null },
+  ...Array.from({ length: 22 }, (_, index) => {
+    const id = index + 9;
+    const routeId = routeIdForBus(id);
+    const route = ROUTES.find((item) => item.id === routeId);
+    const driver = DRIVERS.find((item) => item.id === id);
+    return {
+      id, bus_number: `Bus ${id}`,
+      vehicle_number: `${platePrefixForRoute(routeId)} ${1000 + id}`,
+      capacity: 48 + (id % 8), status: id % 4 === 0 ? 'OUTSIDE' : 'INSIDE',
+      route_id: routeId, current_driver_id: id, is_active: true,
+      route_name: route.route_name, driver_name: driver.name, driver_phone: null,
+      driver_present: driver.is_present,
+      last_entry_time: fmt(8, 20 + (id % 35)),
+      last_exit_time: id % 4 === 0 ? fmt(17, 0) : null,
+    };
+  }),
 ];
 
 // ── ATTENDANCE LOGS ───────────────────────────────────────────────────────────
@@ -108,14 +163,25 @@ export const ATTENDANCE_LOGS = [
 
 // ── RANKINGS ─────────────────────────────────────────────────────────────────
 export const RANKINGS = [
-  { id: 1, bus_id: 4, bus_number: 'Bus 4', vehicle_number: 'TN 38 AB 1004', route_name: 'Route D – Pollachi Road', driver_name: 'Arumugam P', daily_rank: 1, punctuality_score: 100, date: today.toISOString().split('T')[0], entry_time: fmt(8, 15), on_time: true },
-  { id: 2, bus_id: 1, bus_number: 'Bus 1', vehicle_number: 'TN 38 AB 1001', route_name: 'Route A – Gandhipuram', driver_name: 'Kumar Selvam', daily_rank: 2, punctuality_score: 97, date: today.toISOString().split('T')[0], entry_time: fmt(8, 22), on_time: true },
-  { id: 3, bus_id: 8, bus_number: 'Bus 8', vehicle_number: 'TN 38 AB 1008', route_name: 'Route C – Ukkadam', driver_name: 'Sundaram A', daily_rank: 3, punctuality_score: 93, date: today.toISOString().split('T')[0], entry_time: fmt(8, 28), on_time: true },
-  { id: 4, bus_id: 6, bus_number: 'Bus 6', vehicle_number: 'TN 38 AB 1006', route_name: 'Route A – Gandhipuram', driver_name: 'Govindasamy R', daily_rank: 4, punctuality_score: 91, date: today.toISOString().split('T')[0], entry_time: fmt(8, 30), on_time: true },
-  { id: 5, bus_id: 2, bus_number: 'Bus 2', vehicle_number: 'TN 38 AB 1002', route_name: 'Route B – RS Puram', driver_name: 'Murugan Rajan', daily_rank: 5, punctuality_score: 87, date: today.toISOString().split('T')[0], entry_time: fmt(8, 35), on_time: true },
-  { id: 6, bus_id: 5, bus_number: 'Bus 5', vehicle_number: 'TN 38 AB 1005', route_name: 'Route E – Mettupalayam', driver_name: 'Velmurugan S', daily_rank: 6, punctuality_score: 84, date: today.toISOString().split('T')[0], entry_time: fmt(8, 40), on_time: true },
-  { id: 7, bus_id: 3, bus_number: 'Bus 3', vehicle_number: 'TN 38 AB 1003', route_name: 'Route C – Ukkadam', driver_name: 'Senthil Kumar', daily_rank: 7, punctuality_score: 62, date: today.toISOString().split('T')[0], entry_time: fmt(8, 50), on_time: false },
-  { id: 8, bus_id: 7, bus_number: 'Bus 7', vehicle_number: 'TN 38 AB 1007', route_name: 'Route B – RS Puram', driver_name: 'Marimuthu K', daily_rank: 8, punctuality_score: 48, date: today.toISOString().split('T')[0], entry_time: fmt(9, 5), on_time: false },
+  { id: 1, bus_id: 4, bus_number: 'Bus 4', vehicle_number: 'TN 38 AB 1004', route_name: 'Coimbatore – Podanur', driver_name: 'Arumugam P', daily_rank: 1, punctuality_score: 100, date: today.toISOString().split('T')[0], entry_time: fmt(8, 15), on_time: true },
+  { id: 2, bus_id: 1, bus_number: 'Bus 1', vehicle_number: 'TN 38 AB 1001', route_name: 'Coimbatore – Gandhipuram', driver_name: 'Kumar Selvam', daily_rank: 2, punctuality_score: 97, date: today.toISOString().split('T')[0], entry_time: fmt(8, 22), on_time: true },
+  { id: 3, bus_id: 8, bus_number: 'Bus 8', vehicle_number: 'TN 38 AB 1008', route_name: 'Coimbatore – Singanallur', driver_name: 'Sundaram A', daily_rank: 3, punctuality_score: 93, date: today.toISOString().split('T')[0], entry_time: fmt(8, 28), on_time: true },
+  { id: 4, bus_id: 6, bus_number: 'Bus 6', vehicle_number: 'TN 38 AB 1006', route_name: 'Coimbatore – Gandhipuram', driver_name: 'Govindasamy R', daily_rank: 4, punctuality_score: 91, date: today.toISOString().split('T')[0], entry_time: fmt(8, 30), on_time: true },
+  { id: 5, bus_id: 2, bus_number: 'Bus 2', vehicle_number: 'TN 38 AB 1002', route_name: 'Coimbatore – Ukkadam', driver_name: 'Murugan Rajan', daily_rank: 5, punctuality_score: 87, date: today.toISOString().split('T')[0], entry_time: fmt(8, 35), on_time: true },
+  { id: 6, bus_id: 5, bus_number: 'Bus 5', vehicle_number: 'TN 38 AB 1005', route_name: 'Coimbatore – Mettupalayam Road', driver_name: 'Velmurugan S', daily_rank: 6, punctuality_score: 84, date: today.toISOString().split('T')[0], entry_time: fmt(8, 40), on_time: true },
+  { id: 7, bus_id: 3, bus_number: 'Bus 3', vehicle_number: 'TN 38 AB 1003', route_name: 'Coimbatore – Singanallur', driver_name: 'Senthil Kumar', daily_rank: 7, punctuality_score: 62, date: today.toISOString().split('T')[0], entry_time: fmt(8, 50), on_time: false },
+  { id: 8, bus_id: 7, bus_number: 'Bus 7', vehicle_number: 'TN 38 AB 1007', route_name: 'Coimbatore – Ukkadam', driver_name: 'Marimuthu K', daily_rank: 8, punctuality_score: 48, date: today.toISOString().split('T')[0], entry_time: fmt(9, 5), on_time: false },
+  ...Array.from({ length: 22 }, (_, index) => {
+    const bus = BUSES.find((item) => item.id === index + 9);
+    return {
+      id: index + 9, bus_id: bus.id, bus_number: bus.bus_number,
+      vehicle_number: bus.vehicle_number, route_name: bus.route_name,
+      driver_name: bus.driver_name, daily_rank: index + 9,
+      punctuality_score: Math.max(0, 45 - index * 2),
+      date: today.toISOString().split('T')[0], entry_time: fmt(8, 40 + (index % 20)),
+      on_time: false,
+    };
+  }),
 ];
 
 // ── VERIFICATION LOGS (AI) ────────────────────────────────────────────────────
@@ -140,18 +206,18 @@ export let GATE_PASSES = [
 
 // ── ROUTE CHANGES ─────────────────────────────────────────────────────────────
 export let ROUTE_CHANGES = [
-  { id: 1, driver_id: 2, driver_name: 'Murugan Rajan', bus_number: 'Bus 2', current_route_name: 'Route B – RS Puram', requested_route_name: 'Route C – Ukkadam', reason: 'Road construction on main route causes 30+ min delay', requested_at: fmt(7, 45), status: 'PENDING', reviewed_by_name: null, approved_at: null },
-  { id: 2, driver_id: 4, driver_name: 'Arumugam P', bus_number: 'Bus 4', current_route_name: 'Route D – Pollachi Road', requested_route_name: 'Route E – Mettupalayam', reason: 'Flooding at Sulur underpass – temporary reroute needed', requested_at: fmt(8, 10), status: 'PENDING', reviewed_by_name: null, approved_at: null },
-  { id: 3, driver_id: 6, driver_name: 'Govindasamy R', bus_number: 'Bus 6', current_route_name: 'Route A – Gandhipuram', requested_route_name: 'Route B – RS Puram', reason: 'Traffic signal failure near Gandhipuram junction', requested_at: fmt(7, 30, -1), status: 'APPROVED', reviewed_by_name: 'Riyash Moorthy', approved_at: fmt(7, 55, -1) },
+  { id: 1, driver_id: 2, driver_name: 'Murugan Rajan', bus_number: 'Bus 2', current_route_name: 'Coimbatore – Ukkadam', requested_route_name: 'Coimbatore – Singanallur', reason: 'Road construction on main route causes 30+ min delay', requested_at: fmt(7, 45), status: 'PENDING', reviewed_by_name: null, approved_at: null },
+  { id: 2, driver_id: 4, driver_name: 'Arumugam P', bus_number: 'Bus 4', current_route_name: 'Coimbatore – Podanur', requested_route_name: 'Coimbatore – Mettupalayam Road', reason: 'Flooding at Sulur underpass – temporary reroute needed', requested_at: fmt(8, 10), status: 'PENDING', reviewed_by_name: null, approved_at: null },
+  { id: 3, driver_id: 6, driver_name: 'Govindasamy R', bus_number: 'Bus 6', current_route_name: 'Coimbatore – Gandhipuram', requested_route_name: 'Coimbatore – Ukkadam', reason: 'Traffic signal failure near Gandhipuram junction', requested_at: fmt(7, 30, -1), status: 'APPROVED', reviewed_by_name: 'Riyash Moorthy', approved_at: fmt(7, 55, -1) },
 ];
 
 // ── BUS SUMMARY ───────────────────────────────────────────────────────────────
 export const BUS_SUMMARY = {
-  totalBuses: 8,
-  busesInside: 7,
-  busesOutside: 1,
-  driversPresent: 6,
-  driversAbsent: 2,
+  totalBuses: 30,
+  busesInside: 24,
+  busesOutside: 6,
+  driversPresent: 24,
+  driversAbsent: 6,
   alertsToday: 3,
   pendingApprovals: 4,
 };

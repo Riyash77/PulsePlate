@@ -52,10 +52,14 @@ const getRouteETA = async (req, res) => {
     const now = new Date();
     const base = exitTime ? new Date(exitTime) : now;
 
-    // Reverse stops (from college outward)
+    const routeDuration = Number(stops[stops.length - 1]?.estimated_minutes || 0);
     const reversedStops = [...stops].reverse();
-    const stopsWithETA = reversedStops.map((stop, index) => {
-      const etaMs = base.getTime() + (stop.estimated_minutes * 60 * 1000);
+    const stopsWithETA = reversedStops.map((stop) => {
+      const minutesFromCampus = Math.max(
+        0,
+        routeDuration - Number(stop.estimated_minutes || 0)
+      );
+      const etaMs = base.getTime() + (minutesFromCampus * 60 * 1000);
       const eta = new Date(etaMs);
       return {
         ...stop,

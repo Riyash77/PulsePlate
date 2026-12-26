@@ -95,6 +95,15 @@ async function setupDatabase() {
     await client.query(seed);
     console.log('✅ Seed data inserted');
 
+    const fleetExpansionPath = path.join(__dirname, '../../../database/fleet_expansion.sql');
+    const fleetExpansion = fs.readFileSync(fleetExpansionPath, 'utf8');
+    await client.query(fleetExpansion);
+    await client.query(
+      `UPDATE users SET password_hash = $1 WHERE email LIKE 'driver%@example.test'`,
+      [hashes.DRIVER]
+    );
+    console.log('✅ Demo fleet expanded to 30 buses');
+
     // Update specific users with correct passwords
     await client.query(`UPDATE users SET password_hash = $1 WHERE email = 'riyashmoorthy@gmail.com'`, [hashes.AO]);
     await client.query(`UPDATE users SET password_hash = $1 WHERE email = '23ec094@kpriet.ac.in'`, [hashes.ADMIN94]);
