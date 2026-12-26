@@ -69,7 +69,7 @@ export default function AttendancePage() {
                     </td>
                     <td>
                       {log.confidence_score
-                        ? <span style={{ color: log.confidence_score > 0.9 ? '#10b981' : '#f59e0b' }}>{(log.confidence_score * 100).toFixed(0)}%</span>
+                        ? <span style={{ color: log.confidence_score > 0.9 ? '#087857' : '#995509' }}>{(log.confidence_score * 100).toFixed(0)}%</span>
                         : '—'
                       }
                     </td>

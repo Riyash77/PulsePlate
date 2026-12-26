@@ -6,28 +6,35 @@ export default function BusesPage() {
   const [buses, setBuses] = useState([]);
   const [loading, setLoading] = useState(true);
   const [selected, setSelected] = useState(null);
+  const [query, setQuery] = useState('');
+  const [failed, setFailed] = useState(false);
 
   useEffect(() => {
     api.get('/buses')
       .then(res => setBuses(res.data))
-      .catch(() => {})
+      .catch(() => setFailed(true))
       .finally(() => setLoading(false));
   }, []);
 
   if (loading) return <div className="loading-center"><div className="spinner" /><span>Loading buses...</span></div>;
 
+  if (failed) return <p role="alert">Could not load the fleet. Refresh to retry.</p>;
+  const matches = buses.filter(bus => [bus.bus_number, bus.vehicle_number, bus.route_name, bus.driver_name]
+    .join(' ').toLowerCase().includes(query.trim().toLowerCase()));
   return (
     <div>
       <div className="page-header">
-        <div><h2>Bus Details</h2><p>{buses.length} buses registered</p></div>
+        <div><h2>Bus Details</h2><p>{matches.length} of {buses.length} buses</p></div>
+        <input className="form-input fleet-search" type="search" aria-label="Search fleet" placeholder="Search bus, plate, route or driver" value={query} onChange={e => setQuery(e.target.value)} />
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))', gap: '16px' }}>
-        {buses.map(bus => (
-          <div key={bus.id} className="glass-card" style={{ padding: '20px', cursor: 'pointer', borderColor: selected?.id === bus.id ? 'rgba(99,102,241,0.5)' : '' }} onClick={() => setSelected(bus)}>
+      {!matches.length && <p role="status">No buses found.</p>}
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 320px), 1fr))', gap: '16px' }}>
+        {matches.map(bus => (
+          <div key={bus.id} className="glass-card" style={{ padding: '20px', cursor: 'pointer', borderColor: selected?.id === bus.id ? 'rgba(8,123,118,0.5)' : '' }} onClick={() => setSelected(bus)}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '16px' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                <div style={{ width: '44px', height: '44px', borderRadius: '12px', background: bus.status === 'INSIDE' ? 'linear-gradient(135deg,#10b981,#059669)' : 'linear-gradient(135deg,#ef4444,#dc2626)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                <div style={{ width: '44px', height: '44px', borderRadius: '12px', background: bus.status === 'INSIDE' ? 'linear-gradient(135deg,#087857,#059669)' : 'linear-gradient(135deg,#bf3548,#dc2626)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                   <Bus size={22} color="white" />
                 </div>
                 <div>

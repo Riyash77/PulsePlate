@@ -52,7 +52,7 @@ export default function RankingsPage() {
                 <div className="score-bar" style={{ marginTop: '12px' }}>
                   <div className="score-bar-fill" style={{
                     width: `${r.punctuality_score}%`,
-                    background: r.daily_rank === 1 ? 'linear-gradient(90deg,#fbbf24,#f59e0b)' : r.daily_rank === 2 ? 'linear-gradient(90deg,#94a3b8,#64748b)' : 'linear-gradient(90deg,#d97706,#b45309)'
+                    background: r.daily_rank === 1 ? 'linear-gradient(90deg,#fbbf24,#995509)' : r.daily_rank === 2 ? 'linear-gradient(90deg,#94a3b8,#64748b)' : 'linear-gradient(90deg,#d97706,#b45309)'
                   }} />
                 </div>
                 {r.entry_time && (
@@ -103,7 +103,7 @@ export default function RankingsPage() {
                     <td>{r.route_name || '—'}</td>
                     <td>
                       {r.entry_time
-                        ? <span style={{ color: r.minutes_late === 0 ? '#10b981' : '#ef4444' }}>{format(new Date(r.entry_time), 'hh:mm a')}</span>
+                        ? <span style={{ color: r.minutes_late === 0 ? '#087857' : '#bf3548' }}>{format(new Date(r.entry_time), 'hh:mm a')}</span>
                         : '—'
                       }
                     </td>
@@ -112,12 +112,12 @@ export default function RankingsPage() {
                         {r.minutes_late === 0 ? 'On Time' : `+${r.minutes_late} min`}
                       </span>
                     </td>
-                    <td><span style={{ fontWeight: '800', color: r.punctuality_score >= 90 ? '#10b981' : r.punctuality_score >= 70 ? '#f59e0b' : '#ef4444' }}>{r.punctuality_score}</span></td>
+                    <td><span style={{ fontWeight: '800', color: r.punctuality_score >= 90 ? '#087857' : r.punctuality_score >= 70 ? '#995509' : '#bf3548' }}>{r.punctuality_score}</span></td>
                     <td style={{ width: '120px' }}>
                       <div className="score-bar">
                         <div className="score-bar-fill" style={{
                           width: `${r.punctuality_score}%`,
-                          background: r.punctuality_score >= 90 ? 'linear-gradient(90deg,#10b981,#059669)' : r.punctuality_score >= 70 ? 'linear-gradient(90deg,#f59e0b,#d97706)' : 'linear-gradient(90deg,#ef4444,#dc2626)'
+                          background: r.punctuality_score >= 90 ? 'linear-gradient(90deg,#087857,#059669)' : r.punctuality_score >= 70 ? 'linear-gradient(90deg,#995509,#d97706)' : 'linear-gradient(90deg,#bf3548,#dc2626)'
                         }} />
                       </div>
                     </td>

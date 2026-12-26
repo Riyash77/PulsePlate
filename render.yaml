@@ -3,10 +3,9 @@ services:
   - type: web
     name: pulseplate-backend
     runtime: node
-    rootDir: backend
     plan: free
-    buildCommand: npm install
-    startCommand: npm start
+    buildCommand: cd backend && npm ci
+    startCommand: cd backend && npm start
     envVars:
       - key: NODE_ENV
         value: production
@@ -46,6 +45,8 @@ services:
         source: /*
         destination: /index.html
     envVars:
+      - key: VITE_MOCK_MODE
+        value: "false"
       - key: VITE_API_URL
         value: https://pulseplate-backend.onrender.com
 

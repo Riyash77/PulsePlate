@@ -82,7 +82,7 @@ export default function DriverPage() {
 
   return (
     <div className="app-layout">
-      <Sidebar />
+      <Sidebar tab={tab} onTabChange={setTab} />
       <div className="main-content">
         <header className="header">
           <div>
@@ -92,7 +92,7 @@ export default function DriverPage() {
         </header>
         <div className="page-content">
           {/* Tabs */}
-          <div style={{ display: 'flex', gap: '8px', marginBottom: '24px' }}>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', marginBottom: '24px' }}>
             {[
               { key: 'home', label: 'Dashboard', icon: <Bus size={16} /> },
               { key: 'gatepass', label: 'Gate Pass Request', icon: <FileText size={16} /> },
@@ -134,7 +134,7 @@ export default function DriverPage() {
                 <h3 style={{ marginBottom: '16px' }}>My Requests</h3>
                 {[...gatePasses.map(gp => ({ ...gp, type: 'GATE_PASS' })), ...routeChanges.map(rc => ({ ...rc, type: 'ROUTE_CHANGE' }))].sort((a, b) => new Date(b.requested_at) - new Date(a.requested_at)).slice(0, 10).map(req => (
                   <div key={req.id} style={{ background: 'var(--bg-elevated)', borderRadius: '10px', padding: '14px 16px', marginBottom: '10px', display: 'flex', alignItems: 'center', gap: '12px' }}>
-                    <div style={{ width: '36px', height: '36px', borderRadius: '10px', background: req.type === 'GATE_PASS' ? 'linear-gradient(135deg,#6366f1,#8b5cf6)' : 'linear-gradient(135deg,#06b6d4,#6366f1)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                    <div style={{ width: '36px', height: '36px', borderRadius: '10px', background: req.type === 'GATE_PASS' ? 'linear-gradient(135deg,#087b76,#115467)' : 'linear-gradient(135deg,#087586,#087b76)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                       {req.type === 'GATE_PASS' ? <FileText size={16} color="white" /> : <RefreshCw size={16} color="white" />}
                     </div>
                     <div style={{ flex: 1 }}>

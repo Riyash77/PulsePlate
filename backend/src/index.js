@@ -109,11 +109,12 @@ app.use((req, res) => {
 
 // ── Start Server ─────────────────────────────────────────────
 const PORT = process.env.PORT || 5000;
-server.listen(PORT, '0.0.0.0', () => {  // bind to all interfaces for LAN/tunnel access
+const host = process.env.BIND_HOST || '0.0.0.0';
+server.listen(PORT, host, () => {
   console.log('');
   console.log('🚌 ═══════════════════════════════════════════════');
   console.log('   PULSE PLATE – Smart Transport Management API');
-  console.log(`   Running on  : http://0.0.0.0:${PORT}`);
+  console.log(`   Running on  : http://${host}:${PORT}`);
   console.log(`   Environment : ${process.env.NODE_ENV || 'development'}`);
   console.log('🚌 ═══════════════════════════════════════════════');
   console.log('');

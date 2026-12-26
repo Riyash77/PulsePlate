@@ -15,6 +15,9 @@ node_modules/
 !*/.env.example
 
 # Database local storage (PGlite binary data)
+Students database*.xlsx
+Driver's database*.xlsx
+~$*.xlsx
 database/pgdata/
 **/pgdata/
 

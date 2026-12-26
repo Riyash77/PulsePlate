@@ -1,12 +1,14 @@
-import { useNavigate, NavLink, useLocation } from 'react-router-dom';
+import { useState } from 'react';
+import { useNavigate, NavLink } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import {
   Bus, LayoutDashboard, Clock, Trophy, Users, FileText,
-  CheckSquare, MapPin, LogOut, ShieldCheck, AlertTriangle,
+  CheckSquare, MapPin, LogOut, Menu, X, AlertTriangle,
   RefreshCw
 } from 'lucide-react';
 
-export default function Sidebar({ pendingCount = 0 }) {
+export default function Sidebar({ pendingCount = 0, tab, onTabChange }) {
+  const [open, setOpen] = useState(false);
   const { user, logout, isAO, isAdmin, isDriver } = useAuth();
   const navigate = useNavigate();
 
@@ -15,13 +17,12 @@ export default function Sidebar({ pendingCount = 0 }) {
     navigate('/login');
   };
 
-  const roleColor = isAO ? 'role-ao' : isAdmin ? 'role-admin' : 'role-driver';
   const roleLabel = isAO ? 'AO' : isAdmin ? 'Admin' : 'Driver';
 
   const navItems = isDriver ? [
-    { to: '/driver', icon: <LayoutDashboard size={18} />, label: 'My Dashboard' },
-    { to: '/driver/gate-pass', icon: <CheckSquare size={18} />, label: 'Gate Pass Request' },
-    { to: '/driver/route-change', icon: <RefreshCw size={18} />, label: 'Route Change' },
+    { tab: 'home', icon: <LayoutDashboard size={18} />, label: 'My Dashboard' },
+    { tab: 'gatepass', icon: <CheckSquare size={18} />, label: 'Gate Pass Request' },
+    { tab: 'routechange', icon: <RefreshCw size={18} />, label: 'Route Change' },
   ] : [
     { section: 'Overview' },
     { to: '/dashboard', icon: <LayoutDashboard size={18} />, label: 'Dashboard' },
@@ -42,23 +43,24 @@ export default function Sidebar({ pendingCount = 0 }) {
       { section: 'Requests' },
       { to: '/gate-passes', icon: <CheckSquare size={18} />, label: 'Gate Pass Requests' },
     ]),
-    ...(isAO ? [
-      { section: 'Security' },
-      { to: '/ai-logs', icon: <ShieldCheck size={18} />, label: 'AI Verification' },
-    ] : []),
   ];
 
   return (
-    <aside className="sidebar">
+    <>
+    <button className="menu-toggle" aria-expanded={open} aria-controls="sidebar" aria-label="Toggle navigation" onClick={() => setOpen(!open)}>
+      {open ? <X /> : <Menu />}
+    </button>
+    {open && <button className="menu-shade" aria-label="Close navigation" onClick={() => setOpen(false)} />}
+    <aside id="sidebar" className={`sidebar ${open ? 'open' : ''}`} onKeyDown={e => { if (e.key === 'Escape') setOpen(false); }}>
       {/* Logo */}
       <div className="sidebar-logo">
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-          <div style={{ width: '36px', height: '36px', borderRadius: '10px', background: 'linear-gradient(135deg, #6366f1, #8b5cf6)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+          <div className="brand-mark">
             <Bus size={20} color="white" />
           </div>
           <div>
-            <div className="logo-text">PULSE PLATE</div>
-            <div className="logo-sub">Admin Portal</div>
+            <div className="logo-text">Pulse Plate</div>
+            <div className="logo-sub">{isDriver ? 'Driver' : 'Admin'} Portal</div>
           </div>
         </div>
       </div>
@@ -72,7 +74,7 @@ export default function Sidebar({ pendingCount = 0 }) {
           <div style={{ flex: 1, overflow: 'hidden' }}>
             <div style={{ fontSize: '0.875rem', fontWeight: '600', color: 'var(--text-primary)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{user?.name}</div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginTop: '2px' }}>
-              <span style={{ fontSize: '0.65rem', fontWeight: '700', padding: '2px 8px', borderRadius: '20px', color: 'white', background: isAO ? 'linear-gradient(135deg,#6366f1,#8b5cf6)' : isAdmin ? 'linear-gradient(135deg,#06b6d4,#6366f1)' : 'linear-gradient(135deg,#10b981,#059669)' }}>
+              <span style={{ fontSize: '0.75rem', color: '#69e3ce' }}>
                 {roleLabel}
               </span>
             </div>
@@ -81,15 +83,22 @@ export default function Sidebar({ pendingCount = 0 }) {
       </div>
 
       {/* Navigation */}
-      <nav className="sidebar-nav">
+      <nav className="sidebar-nav" aria-label="Transport">
         {navItems.map((item, i) => {
           if (item.section) {
             return <div key={i} className="nav-section-title">{item.section}</div>;
           }
+          if (item.tab) return (
+            <button key={item.tab} className={`nav-item ${tab === item.tab ? 'active' : ''}`}
+              onClick={() => { onTabChange(item.tab); setOpen(false); }}>
+              {item.icon} {item.label}
+            </button>
+          );
           return (
             <NavLink
               key={item.to}
               to={item.to}
+              onClick={() => setOpen(false)}
               end={item.to === '/dashboard' || item.to === '/driver'}
               className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}
             >
@@ -103,14 +112,15 @@ export default function Sidebar({ pendingCount = 0 }) {
 
       {/* Footer */}
       <div className="sidebar-footer">
-        <button className="nav-item btn-ghost" onClick={handleLogout} style={{ width: '100%', color: '#ef4444', border: 'none', background: 'rgba(239,68,68,0.08)' }}>
+        <button className="nav-item" onClick={handleLogout}>
           <LogOut size={16} />
           <span>Sign Out</span>
         </button>
         <p style={{ fontSize: '0.65rem', color: 'var(--text-muted)', textAlign: 'center', marginTop: '12px' }}>
-          KPRIET, Coimbatore · v1.0
+          KPRIET, Coimbatore
         </p>
       </div>
     </aside>
+    </>
   );
 }

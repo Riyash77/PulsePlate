@@ -5,8 +5,8 @@ import toast from 'react-hot-toast';
 import { Bus, Eye, EyeOff, User } from 'lucide-react';
 
 export default function LoginPage() {
-  const [email, setEmail] = useState('student2@kpriet.ac.in');
-  const [password, setPassword] = useState('Student1');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [showPass, setShowPass] = useState(false);
   const [loading, setLoading] = useState(false);
   const { login } = useAuth();
@@ -44,49 +44,48 @@ export default function LoginPage() {
   ];
 
   return (
-    <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '24px', maxWidth: '440px', margin: '0 auto' }}>
-      {/* Orbs */}
-      <div style={{ position: 'fixed', top: '-100px', left: '-100px', width: '400px', height: '400px', borderRadius: '50%', background: 'radial-gradient(circle, rgba(99,102,241,0.12) 0%, transparent 70%)', pointerEvents: 'none' }} />
-      <div style={{ position: 'fixed', bottom: '-100px', right: '-100px', width: '300px', height: '300px', borderRadius: '50%', background: 'radial-gradient(circle, rgba(16,185,129,0.08) 0%, transparent 70%)', pointerEvents: 'none' }} />
-
-      {/* Logo */}
-      <div style={{ textAlign: 'center', marginBottom: '32px' }}>
-        <div style={{ width: '68px', height: '68px', borderRadius: '20px', background: 'linear-gradient(135deg,#6366f1,#8b5cf6)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 14px', boxShadow: '0 8px 32px rgba(99,102,241,0.4)' }}>
-          <Bus size={34} color="white" />
+    <main className="sign-in">
+      <section className="campus">
+        <div className="wordmark"><Bus size={24} /> Pulse Plate</div>
+        <div>
+          <small>KPRIET &nbsp; / &nbsp; Coimbatore</small>
+          <h1>Your campus commute<br /><span>at a glance</span></h1>
+          <p>Find your bus, check arrival times and get route updates.</p>
         </div>
-        <div style={{ fontFamily: 'Space Grotesk', fontSize: '1.6rem', fontWeight: '800', background: 'linear-gradient(135deg,#818cf8,#c084fc)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', backgroundClip: 'text' }}>
-          PULSE PLATE
-        </div>
-        <div style={{ color: 'var(--text-2)', fontSize: '0.85rem', marginTop: '4px' }}>Student Portal · KPRIET</div>
-      </div>
-
-      <div className="card" style={{ width: '100%' }}>
-        <h2 style={{ fontSize: '1.2rem', marginBottom: '6px' }}>Sign In</h2>
-        <p style={{ fontSize: '0.85rem', marginBottom: '20px' }}>Track your bus in real-time</p>
-
+        <svg aria-hidden="true" viewBox="0 0 440 150" fill="none">
+          <path fill="#214764" d="M0 105l65-50 37 22 64-64 98 83 78-55 98 64v27H0Z"/>
+          <path fill="#186063" d="M0 117l93-39 69 24 60-36 98 25 65-26 55 35v32H0Z"/>
+          <path d="M0 132H440M46 132V82h43v50m-26-50V66h10v16M350 132V72l34-19 34 19v60m-54 0V85m20 47V85m20 47V85" stroke="#71bfb9" strokeWidth="3"/>
+          <path d="M133 126V62q0-10 10-10h131q12 0 16 12l10 32v30Z" fill="#e1faf6"/>
+          <path d="M133 109h167v17H133z" fill="#23bfa9"/>
+          <path d="M144 62h110v32H144zM264 62h15l11 32h-26Z" fill="#123451"/>
+          <path d="M171 62v32m28 0V62m28 0v32" stroke="#e1faf6" strokeWidth="4"/>
+          <g fill="#10273f" stroke="#9ce6db" strokeWidth="4"><circle cx="166" cy="125" r="12"/><circle cx="268" cy="125" r="12"/></g>
+        </svg>
+      </section>
+      <section className="access">
+        <small>Student portal</small>
+        <h2>Welcome back</h2>
+        <p>Sign in with your college account.</p>
         <form onSubmit={handleSubmit}>
-          <div className="form-group">
-            <label className="label">Email</label>
-            <input className="input" type="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="your@kpriet.ac.in" required />
-          </div>
-          <div className="form-group" style={{ position: 'relative' }}>
-            <label className="label">Password</label>
-            <input className="input" type={showPass ? 'text' : 'password'} value={password} onChange={e => setPassword(e.target.value)} placeholder="Password" required style={{ paddingRight: '44px' }} />
-            <button type="button" onClick={() => setShowPass(!showPass)} style={{ position: 'absolute', right: '14px', bottom: '12px', background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-3)' }}>
-              {showPass ? <EyeOff size={16} /> : <Eye size={16} />}
-            </button>
-          </div>
-          <button className="btn btn-primary" type="submit" disabled={loading} style={{ marginTop: '8px', width: '100%', justifyContent: 'center' }}>
-            {loading ? <div className="spinner" style={{ width: '16px', height: '16px', borderWidth: '2px' }} /> : null}
-            {loading ? 'Signing in...' : 'Sign In'}
+        <div className="form-group">
+          <label className="label" htmlFor="email">Email</label>
+          <input className="input" id="email" autoComplete="username" type="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="your@kpriet.ac.in" required />
+        </div>
+        <div className="form-group" style={{ position: 'relative' }}>
+          <label className="label" htmlFor="password">Password</label>
+          <input className="input" id="password" autoComplete="current-password" type={showPass ? 'text' : 'password'} value={password} onChange={e => setPassword(e.target.value)} placeholder="Password" required style={{ paddingRight: '44px' }} />
+          <button aria-label={showPass ? 'Hide password' : 'Show password'} type="button" onClick={() => setShowPass(!showPass)} style={{ position: 'absolute', right: '14px', bottom: '12px', background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-3)' }}>
+            {showPass ? <EyeOff size={16} /> : <Eye size={16} />}
           </button>
+        </div>
+        <button className="btn btn-primary" type="submit" disabled={loading} style={{ marginTop: '8px', width: '100%', justifyContent: 'center' }}>
+          {loading ? <div className="spinner" style={{ width: '16px', height: '16px', borderWidth: '2px' }} /> : null}
+          {loading ? 'Signing in...' : 'Sign In'}
+        </button>
         </form>
-
-        {/* Quick Demo Switcher */}
-        <div style={{ marginTop: '24px', paddingTop: '16px', borderTop: '1px solid rgba(255,255,255,0.08)' }}>
-          <p style={{ fontSize: '0.72rem', color: 'var(--text-3)', textAlign: 'center', marginBottom: '10px', textTransform: 'uppercase', letterSpacing: '0.06em' }}>
-            Quick Demo Login (Select Student)
-          </p>
+        {import.meta.env.VITE_MOCK_MODE === 'true' && <details>
+          <summary>Demo accounts</summary>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '6px' }}>
             {DEMO_STUDENTS.map(s => (
               <button
@@ -97,8 +96,8 @@ export default function LoginPage() {
                   fontSize: '0.74rem',
                   padding: '6px 8px',
                   justifyContent: 'center',
-                  background: email === s.email ? 'rgba(99,102,241,0.2)' : 'rgba(255,255,255,0.03)',
-                  borderColor: email === s.email ? '#6366f1' : 'rgba(255,255,255,0.08)',
+                  background: email === s.email ? 'var(--surface)' : 'rgba(255,255,255,0.03)',
+                  borderColor: email === s.email ? '#087b76' : 'var(--border)',
                 }}
                 onClick={() => fillDemo(s.email, s.pw)}
               >
@@ -107,12 +106,8 @@ export default function LoginPage() {
               </button>
             ))}
           </div>
-        </div>
-      </div>
-
-      <p style={{ marginTop: '16px', fontSize: '0.75rem', color: 'var(--text-3)', textAlign: 'center' }}>
-        Default Password: <code style={{ color: '#818cf8' }}>Student1</code>
-      </p>
-    </div>
+        </details>}
+      </section>
+    </main>
   );
 }

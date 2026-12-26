@@ -42,7 +42,7 @@ function ReviewModal({ request, onClose, onDone }) {
           </div>
           <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
             <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)', width: '120px' }}>Requested Route:</span>
-            <span style={{ fontWeight: '700', color: '#818cf8' }}>{request.requested_route_name}</span>
+            <span style={{ fontWeight: '700', color: '#086b67' }}>{request.requested_route_name}</span>
           </div>
           <div style={{ background: 'var(--bg-elevated)', borderRadius: '10px', padding: '12px', fontSize: '0.875rem', color: 'var(--text-secondary)', fontStyle: 'italic' }}>
             "{request.reason}"
@@ -110,7 +110,7 @@ export default function RouteChangesPage() {
           <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
             {requests.map(req => (
               <div key={req.id} style={{ background: 'var(--bg-elevated)', borderRadius: '12px', padding: '16px 20px', border: '1px solid var(--border-subtle)', display: 'flex', alignItems: 'center', gap: '16px' }}>
-                <div style={{ width: '44px', height: '44px', borderRadius: '12px', background: 'linear-gradient(135deg,#06b6d4,#6366f1)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                <div style={{ width: '44px', height: '44px', borderRadius: '12px', background: 'linear-gradient(135deg,#087586,#087b76)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
                   <RefreshCw size={20} color="white" />
                 </div>
                 <div style={{ flex: 1 }}>
@@ -125,7 +125,7 @@ export default function RouteChangesPage() {
                   <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.875rem' }}>
                     <span style={{ color: 'var(--text-muted)' }}>{req.current_route_name}</span>
                     <span style={{ color: 'var(--text-muted)' }}>→</span>
-                    <span style={{ fontWeight: '700', color: '#818cf8' }}>{req.requested_route_name}</span>
+                    <span style={{ fontWeight: '700', color: '#086b67' }}>{req.requested_route_name}</span>
                   </div>
                   <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', marginTop: '4px', fontStyle: 'italic' }}>"{req.reason}"</div>
                   <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', marginTop: '4px' }}>

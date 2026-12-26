@@ -51,6 +51,45 @@ npm run dev
 # Runs on http://localhost:3002
 ```
 
+### Student roster login
+
+The student portal uses `POST /api/auth/student-login`, not the staff login.
+Set `VITE_MOCK_MODE=false` and `VITE_API_URL=http://localhost:5000` for local use.
+Keep workbooks private; never publish them in Git, static assets, or a frontend bundle.
+
+1. Stop the local backend before opening its embedded database. Use Node and Python with `openpyxl` installed.
+2. Place `Students database.xlsx` in the repository root. Its active sheet needs
+   `Name`, `Year`, `Roll.no`, `Address location`, `Bus no`, `Gmail account`, `Password`, `Dep`.
+3. From `backend`, run `npm run import-students -- local`. Wait for the imported count before starting the backend.
+4. Start both services normally. Open `http://localhost:3002` on this machine.
+   Enter the workbook college email and exact password (case-sensitive roll number for the local test roster).
+   Do not expose this test environment through tunnels or use these passwords on real accounts.
+
+The import hashes passwords, archives the five demo logins and maps each bus number to the fleet.
+An address is only used as a boarding stop if it matches a stop on that route.
+Otherwise select the actual stop in Profile. Reimporting replaces the listed students'
+passwords and bus preferences; it does not remove omitted students. Back up the database first.
+Excel edits are not synced automatically.
+
+#### Render: private import from an authorized workstation
+
+1. Use an approved roster, not the generated test records. Verify identities, email ownership
+   and bus assignments. In a private workbook copy, replace **every** password with a unique
+   password-manager-generated value (at least 16 characters, at most 72 UTF-8 bytes).
+   Deliver passwords privately through an approved channel, never via a shared workbook.
+2. Deploy the backend with the repository root available (it reads `database` alongside `backend`),
+   managed PostgreSQL `DATABASE_URL`, `NODE_ENV=production` and a private `JWT_SECRET`.
+   Set student `VITE_MOCK_MODE=false` and `VITE_API_URL` to the backend HTTPS origin, then rebuild.
+   Make a student sign-in request to initialize the schema before importing. Verify the database
+   is reachable. Disable or rotate **all** seeded staff and driver credentials before public use,
+   including any that overlap student addresses. Do not run the demo setup against live data.
+3. On the workstation, allow only its IP for external database access. Supply Render's **external**
+   PostgreSQL URL without query parameters as `DATABASE_URL` in the process environment using a
+   secret manager. From `backend` run `npm run import-students -- render "C:\Private\Roster.xlsx"`.
+   The command connects directly with certificate verification and has no embedded fallback.
+4. Check the imported count and test two distinct student profiles. Clear the temporary environment
+   variable, revoke workstation access, and securely dispose of plaintext password copies.
+
 ### 6. Run AI Demo Simulator
 ```powershell
 cd ai-module
@@ -68,7 +107,7 @@ python demo_simulator.py
 | Admin 2 | 23ec115@kpriet.ac.in        | 23EC115    |
 | Admin 3 | 23ecl03@kpriet.ac.in        | 23ECL03    |
 | Driver  | driver1@kpriet.ac.in        | Driver1    |
-| Student | student1@kpriet.ac.in       | Student1   |
+| Student (mock mode only) | student1@kpriet.ac.in       | Student1   |
 
 ---
 

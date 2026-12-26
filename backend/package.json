@@ -6,7 +6,8 @@
   "scripts": {
     "start": "node src/index.js",
     "dev": "nodemon src/index.js",
-    "setup-db": "node src/db/setup.js"
+    "setup-db": "node src/db/setup.js",
+    "import-students": "node src/db/importStudents.js"
   },
   "keywords": [
     "kpriet",

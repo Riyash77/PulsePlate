@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { BrowserRouter, Routes, Route, Navigate, useNavigate, useLocation, Outlet } from 'react-router-dom';
 import { Toaster } from 'react-hot-toast';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
@@ -10,7 +9,7 @@ import NotificationsPage from './pages/NotificationsPage';
 import ProfilePage from './pages/ProfilePage';
 import { Home, Bus, Bell, User, LogOut } from 'lucide-react';
 
-function BottomNav() {
+function TripNav() {
   const navigate = useNavigate();
   const location = useLocation();
   const path = location.pathname;
@@ -23,11 +22,12 @@ function BottomNav() {
   ];
 
   return (
-    <nav className="bottom-nav">
+    <nav className="trip-nav" aria-label="Student portal">
       {items.map(item => (
         <button
           key={item.path}
-          className={`nav-btn ${path === item.path ? 'active' : ''}`}
+          className="nav-btn"
+          aria-current={path === item.path || (item.path === '/buses' && path.startsWith('/bus/')) ? 'page' : undefined}
           onClick={() => navigate(item.path)}
         >
           {item.icon}
@@ -49,29 +49,18 @@ function TopNav() {
 
   return (
     <header className="top-nav">
-      <div className="logo" onClick={() => navigate('/')} style={{ cursor: 'pointer' }}>🚌 PULSE PLATE</div>
-      <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-        <span style={{ fontSize: '0.78rem', color: 'var(--text-2)', maxWidth: '120px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+      <button className="wordmark" onClick={() => navigate('/')}><Bus /> Pulse Plate</button>
+      <TripNav />
+      <div className="account">
+        <span>
           {user?.name || 'Student'}
         </span>
         <button
           onClick={handleLogout}
           title="Sign out / Switch account"
-          style={{
-            background: 'rgba(239, 68, 68, 0.15)',
-            border: '1px solid rgba(239, 68, 68, 0.3)',
-            color: '#f87171',
-            borderRadius: '6px',
-            padding: '3px 8px',
-            fontSize: '0.72rem',
-            cursor: 'pointer',
-            display: 'flex',
-            alignItems: 'center',
-            gap: '4px',
-          }}
+          aria-label="Sign out"
         >
-          <LogOut size={12} />
-          <span>Exit</span>
+          <LogOut size={18} />
         </button>
       </div>
     </header>
@@ -89,7 +78,6 @@ function ProtectedLayout() {
     <div className="app">
       <TopNav />
       <Outlet />
-      <BottomNav />
     </div>
   );
 }

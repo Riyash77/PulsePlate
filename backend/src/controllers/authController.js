@@ -3,23 +3,34 @@ const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 require('dotenv').config();
 
-const login = async (req, res) => {
+const signIn = async (req, res, studentPortal) => {
   try {
     const { email, password } = req.body;
-    if (!email || !password) {
+    if (typeof email !== 'string' || !email.trim() || typeof password !== 'string' || !password) {
       return res.status(400).json({ error: 'Email and password required' });
     }
 
-    const result = await pool.query(
-      'SELECT * FROM users WHERE email = $1 AND is_active = true',
-      [email.toLowerCase().trim()]
-    );
+    const address = email.toLowerCase().trim();
+    const result = studentPortal
+      ? await pool.query(
+        `SELECT u.id, u.password_hash, u.role, u.name, u.phone, s.portal_email AS email, s.local_test
+         FROM students s JOIN users u ON u.id = s.user_id
+         WHERE s.portal_email = $1 AND u.role = 'STUDENT' AND u.is_active`, [address])
+      : await pool.query(
+        `SELECT * FROM users WHERE email = $1 AND is_active
+         AND NOT EXISTS (SELECT 1 FROM students WHERE user_id = users.id AND portal_email IS NOT NULL)`,
+        [address]);
 
     if (result.rows.length === 0) {
       return res.status(401).json({ error: 'Invalid credentials' });
     }
 
     const user = result.rows[0];
+    if (user.local_test && (process.env.NODE_ENV === 'production' ||
+        !['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(req.socket.remoteAddress) ||
+        req.headers['x-forwarded-for'])) {
+      return res.status(403).json({ error: 'Test accounts are available only on localhost' });
+    }
     const passwordMatch = await bcrypt.compare(password, user.password_hash);
 
     if (!passwordMatch) {
@@ -65,10 +76,14 @@ const login = async (req, res) => {
   }
 };
 
+const login = (req, res) => signIn(req, res, false);
+const studentLogin = (req, res) => signIn(req, res, true);
+
 const getMe = async (req, res) => {
   try {
     const result = await pool.query(
-      'SELECT id, email, role, name, phone, created_at FROM users WHERE id = $1',
+      `SELECT u.id, COALESCE(s.portal_email, u.email) AS email, u.role, u.name, u.phone, u.created_at
+       FROM users u LEFT JOIN students s ON s.user_id = u.id WHERE u.id = $1 AND u.is_active`,
       [req.user.id]
     );
     if (result.rows.length === 0) {
@@ -80,4 +95,4 @@ const getMe = async (req, res) => {
   }
 };
 
-module.exports = { login, getMe };
+module.exports = { login, studentLogin, getMe };

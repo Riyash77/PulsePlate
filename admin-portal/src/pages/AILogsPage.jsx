@@ -25,7 +25,7 @@ export default function AILogsPage() {
           <p>Driver face verification, drowsiness & seatbelt detection results</p>
         </div>
         {alerts.length > 0 && (
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', background: 'rgba(239,68,68,0.1)', border: '1px solid rgba(239,68,68,0.3)', borderRadius: '10px', padding: '8px 14px', color: '#fca5a5', fontSize: '0.875rem' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', background: 'rgba(239,68,68,0.1)', border: '1px solid rgba(239,68,68,0.3)', borderRadius: '10px', padding: '8px 14px', color: '#ac3944', fontSize: '0.875rem' }}>
             <AlertTriangle size={16} />
             {alerts.length} alerts today
           </div>
@@ -81,7 +81,7 @@ export default function AILogsPage() {
                       </td>
                       <td>
                         {log.confidence_score
-                          ? <span style={{ color: log.confidence_score > 0.85 ? '#10b981' : '#f59e0b' }}>{(log.confidence_score * 100).toFixed(0)}%</span>
+                          ? <span style={{ color: log.confidence_score > 0.85 ? '#087857' : '#995509' }}>{(log.confidence_score * 100).toFixed(0)}%</span>
                           : '—'}
                       </td>
                       <td style={{ whiteSpace: 'nowrap' }}>{format(new Date(log.timestamp), 'hh:mm a')}</td>

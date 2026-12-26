@@ -6,6 +6,7 @@ import {
   TrendingUp, Clock, ArrowUpRight
 } from 'lucide-react';
 import { format } from 'date-fns';
+import { Link } from 'react-router-dom';
 
 function StatCard({ icon, label, value, color, gradient, delta }) {
   return (
@@ -15,7 +16,7 @@ function StatCard({ icon, label, value, color, gradient, delta }) {
           {icon}
         </div>
         {delta !== undefined && (
-          <span style={{ fontSize: '0.75rem', color: '#10b981', display: 'flex', alignItems: 'center', gap: '2px' }}>
+          <span style={{ fontSize: '0.75rem', color: '#087857', display: 'flex', alignItems: 'center', gap: '2px' }}>
             <ArrowUpRight size={12} /> {delta}
           </span>
         )}
@@ -27,7 +28,7 @@ function StatCard({ icon, label, value, color, gradient, delta }) {
 }
 
 export default function DashboardPage() {
-  const { user, isAO } = useAuth();
+  const { user } = useAuth();
   const [summary, setSummary] = useState(null);
   const [todayLogs, setTodayLogs] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -63,14 +64,14 @@ export default function DashboardPage() {
   const timeStr = format(now, 'EEEE, dd MMMM yyyy');
 
   return (
-    <div>
+    <div className="overview">
       {/* Page Header */}
-      <div className="page-header">
+      <div className="page-header fleet-heading">
         <div>
-          <h2>Welcome back, {user?.name?.split(' ')[0]} 👋</h2>
-          <p>{timeStr} · KPRIET Campus Transport</p>
+          <h2>Fleet overview</h2>
+          <p>{timeStr} · {user?.name}</p>
         </div>
-        <span className="live-dot">Live Data</span>
+        <Link className="btn btn-primary" to="/buses"><Bus size={17} /> View fleet</Link>
       </div>
 
       {/* Stats Grid */}
@@ -80,28 +81,28 @@ export default function DashboardPage() {
           label="Total Buses"
           value={summary?.totalBuses ?? '—'}
           color="var(--text-primary)"
-          gradient="linear-gradient(135deg,#6366f1,#8b5cf6)"
+          gradient="linear-gradient(135deg,#087b76,#115467)"
         />
         <StatCard
           icon={<Bus size={22} color="white" />}
           label="Inside Campus"
           value={summary?.busesInside ?? '—'}
-          color="#10b981"
-          gradient="linear-gradient(135deg,#10b981,#059669)"
+          color="#087857"
+          gradient="linear-gradient(135deg,#087857,#059669)"
         />
         <StatCard
           icon={<Bus size={22} color="white" />}
           label="Outside Campus"
           value={summary?.busesOutside ?? '—'}
-          color="#ef4444"
-          gradient="linear-gradient(135deg,#ef4444,#dc2626)"
+          color="#bf3548"
+          gradient="linear-gradient(135deg,#bf3548,#dc2626)"
         />
         <StatCard
           icon={<Users size={22} color="white" />}
           label="Drivers Present"
           value={`${summary?.driversPresent ?? '—'} / ${(summary?.driversPresent ?? 0) + (summary?.driversAbsent ?? 0)}`}
-          color="#f59e0b"
-          gradient="linear-gradient(135deg,#f59e0b,#d97706)"
+          color="#995509"
+          gradient="linear-gradient(135deg,#995509,#d97706)"
         />
       </div>
 
@@ -110,15 +111,15 @@ export default function DashboardPage() {
           icon={<AlertTriangle size={22} color="white" />}
           label="Safety Alerts Today"
           value={summary?.alertsToday ?? '0'}
-          color={summary?.alertsToday > 0 ? '#ef4444' : '#10b981'}
-          gradient={summary?.alertsToday > 0 ? 'linear-gradient(135deg,#ef4444,#dc2626)' : 'linear-gradient(135deg,#10b981,#059669)'}
+          color={summary?.alertsToday > 0 ? '#bf3548' : '#087857'}
+          gradient={summary?.alertsToday > 0 ? 'linear-gradient(135deg,#bf3548,#dc2626)' : 'linear-gradient(135deg,#087857,#059669)'}
         />
         <StatCard
           icon={<CheckSquare size={22} color="white" />}
           label="Pending Approvals"
           value={summary?.pendingApprovals ?? '0'}
-          color={summary?.pendingApprovals > 0 ? '#f59e0b' : '#10b981'}
-          gradient="linear-gradient(135deg,#f59e0b,#d97706)"
+          color={summary?.pendingApprovals > 0 ? '#995509' : '#087857'}
+          gradient="linear-gradient(135deg,#995509,#d97706)"
         />
         <StatCard
           icon={<TrendingUp size={22} color="white" />}
@@ -132,7 +133,7 @@ export default function DashboardPage() {
           label="Morning Window"
           value="08:00–08:45"
           color="var(--text-accent)"
-          gradient="linear-gradient(135deg,#06b6d4,#6366f1)"
+          gradient="linear-gradient(135deg,#087586,#087b76)"
         />
       </div>
 
@@ -140,7 +141,7 @@ export default function DashboardPage() {
       <div className="glass-card" style={{ padding: '24px' }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '20px' }}>
           <h3>Today's Activity</h3>
-          <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>Last 8 events</span>
+          <Link className="activity-link" to="/attendance">View log <ArrowUpRight size={15} /></Link>
         </div>
 
         {todayLogs.length === 0 ? (
@@ -175,7 +176,7 @@ export default function DashboardPage() {
                     </td>
                     <td>
                       {log.confidence_score ? (
-                        <span style={{ color: log.confidence_score > 0.9 ? '#10b981' : '#f59e0b' }}>
+                        <span style={{ color: log.confidence_score > 0.9 ? '#087857' : '#995509' }}>
                           {(log.confidence_score * 100).toFixed(0)}%
                         </span>
                       ) : '—'}

@@ -24,7 +24,7 @@ export default function RoutesPage() {
           return (
             <div key={route.id} className="glass-card" style={{ padding: '20px' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '16px' }}>
-                <div style={{ width: '40px', height: '40px', borderRadius: '10px', background: 'linear-gradient(135deg,#06b6d4,#6366f1)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                <div style={{ width: '40px', height: '40px', borderRadius: '10px', background: 'linear-gradient(135deg,#087586,#087b76)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                   <MapPin size={20} color="white" />
                 </div>
                 <div>
@@ -42,9 +42,9 @@ export default function RoutesPage() {
                       <div style={{ position: 'absolute', left: '-13px', top: '12px', width: '1px', height: '100%', background: 'var(--border-subtle)' }} />
                     )}
                     {/* Dot */}
-                    <div style={{ position: 'absolute', left: '-16px', top: '5px', width: '7px', height: '7px', borderRadius: '50%', background: i === 0 ? '#10b981' : i === stops.length - 1 ? '#6366f1' : 'var(--text-muted)' }} />
+                    <div style={{ position: 'absolute', left: '-16px', top: '5px', width: '7px', height: '7px', borderRadius: '50%', background: i === 0 ? '#087857' : i === stops.length - 1 ? '#087b76' : 'var(--text-muted)' }} />
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                      <span style={{ fontSize: '0.875rem', color: i === 0 ? '#10b981' : i === stops.length - 1 ? '#818cf8' : 'var(--text-secondary)', fontWeight: (i === 0 || i === stops.length - 1) ? '600' : '400' }}>
+                      <span style={{ fontSize: '0.875rem', color: i === 0 ? '#087857' : i === stops.length - 1 ? '#086b67' : 'var(--text-secondary)', fontWeight: (i === 0 || i === stops.length - 1) ? '600' : '400' }}>
                         {stop.name}
                       </span>
                       <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>

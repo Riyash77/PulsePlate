@@ -4,10 +4,10 @@ import { Bell, Bus, RefreshCw, User } from 'lucide-react';
 import { format, formatDistanceToNow } from 'date-fns';
 
 const notifIcons = {
-  BUS_ENTRY: { icon: <Bus size={16} color="white" />, color: 'linear-gradient(135deg,#10b981,#059669)' },
-  BUS_EXIT: { icon: <Bus size={16} color="white" />, color: 'linear-gradient(135deg,#ef4444,#dc2626)' },
-  ROUTE_CHANGE: { icon: <RefreshCw size={16} color="white" />, color: 'linear-gradient(135deg,#06b6d4,#6366f1)' },
-  DRIVER_CHANGE: { icon: <User size={16} color="white" />, color: 'linear-gradient(135deg,#f59e0b,#d97706)' },
+  BUS_ENTRY: { icon: <Bus size={16} color="white" />, color: 'linear-gradient(135deg,#087857,#059669)' },
+  BUS_EXIT: { icon: <Bus size={16} color="white" />, color: 'linear-gradient(135deg,#bf3548,#dc2626)' },
+  ROUTE_CHANGE: { icon: <RefreshCw size={16} color="white" />, color: 'linear-gradient(135deg,#087586,#087b76)' },
+  DRIVER_CHANGE: { icon: <User size={16} color="white" />, color: 'linear-gradient(135deg,#995509,#d97706)' },
 };
 
 export default function NotificationsPage() {
@@ -35,7 +35,7 @@ export default function NotificationsPage() {
         </div>
       ) : (
         notifs.map(notif => {
-          const config = notifIcons[notif.type] || { icon: <Bell size={16} color="white" />, color: 'linear-gradient(135deg,#6366f1,#8b5cf6)' };
+          const config = notifIcons[notif.type] || { icon: <Bell size={16} color="white" />, color: 'linear-gradient(135deg,#087b76,#115467)' };
           return (
             <div key={notif.id} className="notif-item">
               <div className="notif-icon" style={{ background: config.color }}>

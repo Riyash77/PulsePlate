@@ -10,9 +10,9 @@ function getTimingStatus(timestamp) {
   if (!timestamp) return { label: 'Not Arrived', color: 'var(--text-muted)', icon: <Minus size={14} />, badge: 'badge-gray' };
   const t = new Date(timestamp);
   const mins = t.getHours() * 60 + t.getMinutes();
-  if (mins <= MORNING_END) return { label: 'Good', color: '#10b981', icon: <CheckCircle size={14} />, badge: 'badge-success' };
-  if (mins <= MORNING_END + 15) return { label: 'Slightly Late', color: '#f59e0b', icon: <Clock size={14} />, badge: 'badge-warning' };
-  return { label: 'Late', color: '#ef4444', icon: <XCircle size={14} />, badge: 'badge-danger' };
+  if (mins <= MORNING_END) return { label: 'Good', color: '#087857', icon: <CheckCircle size={14} />, badge: 'badge-success' };
+  if (mins <= MORNING_END + 15) return { label: 'Slightly Late', color: '#995509', icon: <Clock size={14} />, badge: 'badge-warning' };
+  return { label: 'Late', color: '#bf3548', icon: <XCircle size={14} />, badge: 'badge-danger' };
 }
 
 export default function BusTimingsPage() {
@@ -64,8 +64,8 @@ export default function BusTimingsPage() {
       </div>
 
       {/* Morning window banner */}
-      <div className="glass-card" style={{ padding: '20px 24px', marginBottom: '20px', display: 'flex', alignItems: 'center', gap: '16px', border: '1px solid rgba(99,102,241,0.3)' }}>
-        <div style={{ width: '48px', height: '48px', borderRadius: '12px', background: 'linear-gradient(135deg,#6366f1,#8b5cf6)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+      <div className="glass-card" style={{ padding: '20px 24px', marginBottom: '20px', display: 'flex', alignItems: 'center', gap: '16px', border: '1px solid rgba(8,123,118,0.3)' }}>
+        <div style={{ width: '48px', height: '48px', borderRadius: '12px', background: 'linear-gradient(135deg,#087b76,#115467)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
           <Clock size={24} color="white" />
         </div>
         <div style={{ flex: 1 }}>
@@ -74,11 +74,11 @@ export default function BusTimingsPage() {
         </div>
         <div style={{ display: 'flex', gap: '16px' }}>
           <div style={{ textAlign: 'center' }}>
-            <div style={{ fontSize: '1.75rem', fontWeight: '800', color: '#10b981' }}>{goodCount}</div>
+            <div style={{ fontSize: '1.75rem', fontWeight: '800', color: '#087857' }}>{goodCount}</div>
             <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', textTransform: 'uppercase' }}>On Time</div>
           </div>
           <div style={{ textAlign: 'center' }}>
-            <div style={{ fontSize: '1.75rem', fontWeight: '800', color: '#ef4444' }}>{lateCount}</div>
+            <div style={{ fontSize: '1.75rem', fontWeight: '800', color: '#bf3548' }}>{lateCount}</div>
             <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', textTransform: 'uppercase' }}>Late</div>
           </div>
           <div style={{ textAlign: 'center' }}>

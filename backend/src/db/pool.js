@@ -15,6 +15,7 @@ async function applyFleetExpansion(db, useExternal) {
   } else {
     await db.exec(migration);
   }
+  await applyStudentSchema(db);
 
   const demoDriverHash = await bcrypt.hash('Driver1', 10);
   await db.query(
@@ -23,8 +24,17 @@ async function applyFleetExpansion(db, useExternal) {
   );
 }
 
+async function applyStudentSchema(db) {
+  await db.query(`ALTER TABLE students
+    ADD COLUMN IF NOT EXISTS portal_email VARCHAR(255) UNIQUE,
+    ADD COLUMN IF NOT EXISTS study_year SMALLINT,
+    ADD COLUMN IF NOT EXISTS department VARCHAR(100),
+    ADD COLUMN IF NOT EXISTS address_location VARCHAR(255),
+    ADD COLUMN IF NOT EXISTS local_test BOOLEAN NOT NULL DEFAULT FALSE`);
+
+}
+
 async function getDb() {
-  if (dbInstance) return dbInstance;
   if (initPromise) return initPromise;
 
   initPromise = (async () => {
@@ -100,6 +110,7 @@ async function getDb() {
       dbInstance = testPool;
       useExternal = true;
     } catch (err) {
+      if (process.env.DATABASE_URL) throw err;
       console.log('ℹ️ External PostgreSQL connection not available (' + err.message + '), falling back to PGlite...');
       useExternal = false;
     }
@@ -164,10 +175,17 @@ async function getDb() {
     return dbInstance;
   })();
 
-  return initPromise;
+  try {
+    return await initPromise;
+  } catch (err) {
+    initPromise = null;
+    throw err;
+  }
 }
 
 const pool = {
+  getDb,
+  applyStudentSchema,
   query: async (text, params) => {
     const db = await getDb();
     return db.query(text, params);

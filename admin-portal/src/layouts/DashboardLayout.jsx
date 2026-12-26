@@ -1,13 +1,14 @@
 import { useEffect, useState } from 'react';
-import { Outlet, Navigate } from 'react-router-dom';
+import { Outlet, Navigate, Link } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import Sidebar from '../components/Sidebar';
-import { Bell, RefreshCw } from 'lucide-react';
+import { Bell } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { io } from 'socket.io-client';
 import api from '../lib/api';
 
 const SOCKET_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+const mockMode = import.meta.env.VITE_MOCK_MODE === 'true';
 
 export default function DashboardLayout() {
   const { user, loading } = useAuth();
@@ -16,7 +17,7 @@ export default function DashboardLayout() {
 
   useEffect(() => {
     if (!user) return;
-    const socket = io(SOCKET_URL);
+    const socket = io(SOCKET_URL, { autoConnect: !mockMode });
     socket.on('connect', () => setConnected(true));
     socket.on('disconnect', () => setConnected(false));
 
@@ -72,20 +73,20 @@ export default function DashboardLayout() {
         {/* Header */}
         <header className="header">
           <div>
-            <div className="header-title">KPRIET Transport Management</div>
-            <div className="header-sub">Coimbatore · Academic Year 2024-25</div>
+            <div className="header-title">KPRIET Transport</div>
+            <div className="header-sub">Coimbatore campus</div>
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-            <div className="live-dot">
-              {connected ? 'Live' : 'Connecting...'}
+            <div className={`live-dot ${connected ? '' : 'waiting'}`}>
+              {mockMode ? 'Demo' : connected ? 'Live' : 'Connecting'}
             </div>
             {pendingCount > 0 && (
-              <div style={{ position: 'relative' }}>
+              <Link to="/gate-passes" aria-label={`${pendingCount} pending gate passes`} style={{ position: 'relative' }}>
                 <Bell size={20} color="var(--text-secondary)" />
                 <span style={{ position: 'absolute', top: '-6px', right: '-6px', background: 'var(--brand-danger)', color: 'white', fontSize: '0.6rem', fontWeight: '800', width: '16px', height: '16px', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                   {pendingCount}
                 </span>
-              </div>
+              </Link>
             )}
           </div>
         </header>

@@ -207,7 +207,7 @@ export function setupMock(axiosInstance) {
   const mock = new MockAdapter(axiosInstance, { delayResponse: 300 });
 
   // ── AUTH ────────────────────────────────────────────────────────────────────
-  mock.onPost('/auth/login').reply((config) => {
+  mock.onPost('/auth/student-login').reply((config) => {
     const { email, password } = JSON.parse(config.data);
     const normalized = email?.toLowerCase().trim();
     if (STUDENTS[normalized] && password === 'Student1') {

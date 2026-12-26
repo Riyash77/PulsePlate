@@ -4,34 +4,41 @@ import api from '../lib/api';
 const AuthContext = createContext(null);
 
 export function AuthProvider({ children }) {
-  const [user, setUser] = useState(() => {
-    const s = localStorage.getItem('sp_user');
-    return s ? JSON.parse(s) : null;
-  });
-  const [loading, setLoading] = useState(true);
+  const [user, setUser] = useState(null);
+  const [loading, setLoading] = useState(() => Boolean(localStorage.getItem('sp_token')));
 
   useEffect(() => {
     const token = localStorage.getItem('sp_token');
-    if (token && !user) {
-      api.get('/auth/me')
-        .then(r => { setUser(r.data); localStorage.setItem('sp_user', JSON.stringify(r.data)); })
-        .catch(() => { localStorage.clear(); })
-        .finally(() => setLoading(false));
-    } else {
-      setLoading(false);
-    }
+    if (!token) return;
+    const controller = new AbortController();
+    api.get('/auth/me', { signal: controller.signal })
+      .then(({ data }) => {
+        if (data.role !== 'STUDENT') throw Error('Student account required');
+        setUser(data);
+      })
+      .catch(err => {
+        if (controller.signal.aborted) return;
+        console.error('Student session could not be restored:', err.message);
+        localStorage.removeItem('sp_token');
+      })
+      .finally(() => { if (!controller.signal.aborted) setLoading(false); });
+    return () => controller.abort();
   }, []);
 
   const login = async (email, password) => {
-    const res = await api.post('/auth/login', { email, password });
+    const res = await api.post('/auth/student-login', { email, password });
     if (res.data.user.role !== 'STUDENT') throw new Error('Only student accounts can access this portal');
     localStorage.setItem('sp_token', res.data.token);
-    localStorage.setItem('sp_user', JSON.stringify(res.data.user));
+    localStorage.removeItem('sp_user');
     setUser(res.data.user);
     return res.data.user;
   };
 
-  const logout = () => { localStorage.clear(); setUser(null); };
+  const logout = () => {
+    localStorage.removeItem('sp_token');
+    localStorage.removeItem('sp_user');
+    setUser(null);
+  };
 
   return (
     <AuthContext.Provider value={{ user, login, logout, loading }}>

@@ -98,7 +98,7 @@ export default function GatePassesPage() {
           <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
             {passes.map(pass => (
               <div key={pass.id} style={{ background: 'var(--bg-elevated)', borderRadius: '12px', padding: '16px 20px', border: '1px solid var(--border-subtle)', display: 'flex', alignItems: 'center', gap: '16px' }}>
-                <div style={{ width: '44px', height: '44px', borderRadius: '12px', background: pass.request_type === 'FUEL' ? 'linear-gradient(135deg,#f59e0b,#d97706)' : 'linear-gradient(135deg,#6366f1,#8b5cf6)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                <div style={{ width: '44px', height: '44px', borderRadius: '12px', background: pass.request_type === 'FUEL' ? 'linear-gradient(135deg,#995509,#d97706)' : 'linear-gradient(135deg,#087b76,#115467)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
                   <FileText size={20} color="white" />
                 </div>
                 <div style={{ flex: 1 }}>

@@ -71,6 +71,8 @@ export default function ProfilePage() {
           <div style={{ fontWeight: '700', fontSize: '1rem' }}>{user?.name}</div>
           <div style={{ fontSize: '0.8rem', color: 'var(--text-2)' }}>{user?.email}</div>
           {profile?.roll_number && <div style={{ fontSize: '0.75rem', color: 'var(--text-3)', marginTop: '2px' }}>{profile.roll_number}</div>}
+          {profile?.study_year && <p className="student-meta">Year {profile.study_year} · {profile.department}</p>}
+          {profile?.address_location && <p className="student-meta">Location: {profile.address_location}</p>}
         </div>
       </div>
 
@@ -126,7 +128,7 @@ export default function ProfilePage() {
       {/* Logout */}
       <button
         className="btn"
-        style={{ width: '100%', justifyContent: 'center', background: 'rgba(239,68,68,0.1)', color: '#ef4444', border: '1px solid rgba(239,68,68,0.2)', marginTop: '24px' }}
+        style={{ width: '100%', justifyContent: 'center', background: 'rgba(239,68,68,0.1)', color: '#bf3548', border: '1px solid rgba(239,68,68,0.2)', marginTop: '24px' }}
         onClick={handleLogout}
       >
         <LogOut size={16} /> Sign Out

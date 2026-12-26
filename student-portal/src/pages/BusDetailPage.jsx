@@ -39,7 +39,7 @@ export default function BusDetailPage() {
       {/* Bus Header */}
       <div className={`bus-status-card ${isInside ? 'inside' : 'outside'}`}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '14px', marginBottom: '16px' }}>
-          <div style={{ width: '56px', height: '56px', borderRadius: '16px', background: isInside ? 'linear-gradient(135deg,#10b981,#059669)' : 'linear-gradient(135deg,#ef4444,#dc2626)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+          <div style={{ width: '56px', height: '56px', borderRadius: '16px', background: isInside ? 'linear-gradient(135deg,#087857,#059669)' : 'linear-gradient(135deg,#bf3548,#dc2626)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
             <Bus size={28} color="white" />
           </div>
           <div>
@@ -64,13 +64,13 @@ export default function BusDetailPage() {
           {bus.last_entry_time && (
             <div>
               <div style={{ color: 'var(--text-3)', fontSize: '0.72rem', textTransform: 'uppercase', letterSpacing: '0.06em' }}>Last Entry</div>
-              <div style={{ fontWeight: '600', marginTop: '2px', color: '#10b981' }}>{format(new Date(bus.last_entry_time), 'hh:mm a')}</div>
+              <div style={{ fontWeight: '600', marginTop: '2px', color: '#087857' }}>{format(new Date(bus.last_entry_time), 'hh:mm a')}</div>
             </div>
           )}
           {bus.last_exit_time && (
             <div>
               <div style={{ color: 'var(--text-3)', fontSize: '0.72rem', textTransform: 'uppercase', letterSpacing: '0.06em' }}>Last Exit</div>
-              <div style={{ fontWeight: '600', marginTop: '2px', color: '#ef4444' }}>{format(new Date(bus.last_exit_time), 'hh:mm a')}</div>
+              <div style={{ fontWeight: '600', marginTop: '2px', color: '#bf3548' }}>{format(new Date(bus.last_exit_time), 'hh:mm a')}</div>
             </div>
           )}
         </div>
@@ -102,7 +102,7 @@ export default function BusDetailPage() {
                 return (
                   <div key={i} className="stop-item">
                     {i < arr.length - 1 && <div className="stop-line" />}
-                    <div className="stop-dot" style={{ background: i === 0 ? '#6366f1' : i === arr.length - 1 ? '#10b981' : 'var(--text-3)' }} />
+                    <div className="stop-dot" style={{ background: i === 0 ? '#087b76' : i === arr.length - 1 ? '#087857' : 'var(--text-3)' }} />
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                       <span style={{ fontSize: '0.875rem', color: 'var(--text-2)' }}>{stop.name}</span>
                       {etaStop && !isInside ? (
