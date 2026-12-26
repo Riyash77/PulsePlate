@@ -7,6 +7,8 @@ const bcrypt = require('bcryptjs');
 const pool = require('../src/db/pool');
 const { importRoster } = require('../src/db/importStudents');
 const { importDrivers } = require('../src/db/importDrivers');
+const { applyRenderAccounts } = require('../src/db/renderAccounts');
+const { login, studentLogin } = require('../src/controllers/authController');
 
 test('roster preserves staff identities and maps students to their assigned buses', async t => {
   const db = new PGlite();
@@ -65,5 +67,49 @@ test('driver imports retain the main assignment and create one unassigned substi
   for (const [i, user] of result.rows.entries()) {
     assert.equal(user.driver_account, rows[i][1]);
     assert.ok(await bcrypt.compare(rows[i][2], user.password_hash));
+  }
+});
+
+test('Render imports are atomic and allow hosted student, driver and staff sign-in', async t => {
+  const db = new PGlite();
+  t.after(() => db.close());
+  for (const file of ['schema.sql', 'seed.sql', 'fleet_expansion.sql']) {
+    await db.exec(readFileSync(path.resolve(__dirname, '../../database', file), 'utf8'));
+  }
+  await pool.applyStudentSchema(db);
+  await pool.applyDriverSchema(db);
+  const { rows: staff } = await db.query(`SELECT role, email FROM users
+    WHERE role = 'AO' OR id = '00000000-0000-0000-0000-000000000002'`);
+  const password = require('node:crypto').randomUUID();
+  const hash = await bcrypt.hash(password, 10);
+  const data = {
+    version: 1, staff: staff.map(row => ({ ...row, hash })),
+    students: [{ roll: '24EC999', email: '24ec999@kpriet.ac.in', name: 'Student', bus: 'Bus 99',
+      address: 'Peelamedu', year: 2, department: 'EC', hash }],
+    drivers: [{ code: 'D010', account: 'driver10@example.invalid', name: 'Driver', bus: 'Bus 10', hash }],
+  };
+  await assert.rejects(applyRenderAccounts(db, JSON.stringify(data)), /Missing fleet assignment/);
+  assert.equal((await db.query('SELECT id FROM users WHERE driver_code IS NOT NULL')).rows.length, 0);
+  data.students[0].bus = 'Bus 01';
+  await applyRenderAccounts(db, JSON.stringify(data));
+  assert.equal((await db.query("SELECT id FROM users WHERE role = 'ADMIN' AND is_active")).rows.length, 1);
+  await db.query(`UPDATE students SET boarding_stop = 'Updated' WHERE roll_number = '24EC999'`);
+  await applyRenderAccounts(db, JSON.stringify(data));
+  t.mock.method(pool, 'query', db.query.bind(db));
+  const previous = process.env.JWT_SECRET;
+  process.env.JWT_SECRET = require('node:crypto').randomUUID();
+  t.after(() => {
+    if (previous === undefined) delete process.env.JWT_SECRET;
+    else process.env.JWT_SECRET = previous;
+  });
+  for (const { role, email } of [...staff, { role: 'DRIVER', email: data.drivers[0].account },
+    { role: 'STUDENT', email: data.students[0].email }]) {
+    let response;
+    const handler = role === 'STUDENT' ? studentLogin : login;
+    await handler({ body: { email, password }, headers: { 'x-forwarded-for': '192.0.2.1' },
+      socket: { remoteAddress: '192.0.2.1' } },
+    { status() { return this; }, json(body) { response = body; } });
+    assert.equal(response.user?.role, role);
+    if (role === 'STUDENT') assert.equal(response.user.student.boarding_stop, 'Updated');
   }
 });

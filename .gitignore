@@ -18,6 +18,8 @@ node_modules/
 Students database*.xlsx
 Driver's database*.xlsx
 ~$*.xlsx
+render-accounts.json
+Render Logins.xlsx
 database/pgdata/
 **/pgdata/
 

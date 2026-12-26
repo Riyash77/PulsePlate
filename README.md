@@ -76,7 +76,29 @@ Otherwise select the actual stop in Profile. Reimporting replaces the listed stu
 passwords and bus preferences; it does not remove omitted students. Back up the database first.
 Excel edits are not synced automatically.
 
-#### Render: private import from an authorized workstation
+#### Render: setup without a separate PostgreSQL service
+
+1. From `backend` on Windows, run `npm run prepare-render` with both workbooks
+   present. The command generates **new**, unique hosted passwords without changing
+   either local workbook. It writes two files under `%LOCALAPPDATA%\PulsePlate\Render`.
+   Keep `Render Logins.xlsx` private. Give each person only their own login.
+2. Deploy the backend code first. In Render select **pulseplate-backend → Environment →
+   Secret Files → Add file**. Name it `render-accounts.json` and paste the complete
+   contents of the generated JSON file. Save and deploy. Do not upload the Excel
+   workbook, put the JSON in Git, or add it to either static portal. It contains
+   personal roster data and password hashes. Only use authorized data.
+3. The first database request loads the accounts. Check the backend logs for
+   `Render accounts ready` and sign in using **Account** and **Password** from
+   the new workbook. The secret file controls the two primary staff logins instead
+   of the environment password overrides. Loading the file disables the two
+   additional seeded admin logins.
+4. Keep the secret file configured. It rebuilds accounts on a fresh embedded database;
+   it is **not** a backup of attendance, requests or edited preferences. Use managed
+   PostgreSQL for durable operational data. Replacing the file rotates passwords and
+   resets included students' bus preferences. Moving the old output files to secure
+   storage is required before regenerating them.
+
+#### Render: private student import from an authorized workstation with PostgreSQL
 
 1. Use an approved roster, not the generated test records. Verify identities, email ownership
    and bus assignments. In a private workbook copy, replace **every** password with a unique

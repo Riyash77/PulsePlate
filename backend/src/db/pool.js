@@ -28,7 +28,8 @@ async function applyFleetExpansion(db, useExternal) {
 async function applyDriverSchema(db) {
   await db.query(`ALTER TABLE users
     ADD COLUMN IF NOT EXISTS driver_code VARCHAR(50) UNIQUE,
-    ADD COLUMN IF NOT EXISTS driver_account VARCHAR(255) UNIQUE`);
+    ADD COLUMN IF NOT EXISTS driver_account VARCHAR(255) UNIQUE,
+    ADD COLUMN IF NOT EXISTS driver_local_test BOOLEAN NOT NULL DEFAULT TRUE`);
   await db.query('ALTER TABLE drivers ALTER COLUMN license_number DROP NOT NULL');
 }
 
@@ -199,7 +200,21 @@ async function getDb() {
     }
 
     await applyFleetExpansion(dbInstance, useExternal);
-    await configureStaff(dbInstance);
+    const accountFile = '/etc/secrets/render-accounts.json';
+    if (fs.existsSync(accountFile)) {
+      const { applyRenderAccounts } = require('./renderAccounts');
+      const client = useExternal ? await dbInstance.connect() : dbInstance;
+      try {
+        await applyRenderAccounts(client, fs.readFileSync(accountFile, 'utf8'));
+      } catch (err) {
+        console.error('Render account initialization failed:', err.code || err.name);
+        throw new Error('Could not initialize Render accounts. Check the backend secret file.');
+      } finally {
+        if (useExternal) client.release();
+      }
+    } else {
+      await configureStaff(dbInstance);
+    }
     return dbInstance;
   })();
 

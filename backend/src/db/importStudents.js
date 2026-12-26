@@ -4,7 +4,7 @@ const { randomUUID } = require('node:crypto');
 const bcrypt = require('bcryptjs');
 const pool = require('./pool');
 
-function readRoster(file, local) {
+function readRoster(file, local, newPassword) {
   const rows = JSON.parse(execFileSync('python', [path.join(__dirname, 'readRoster.py'), file,
     'name', 'year', 'roll.no', 'address location', 'bus no', 'gmail account', 'password', 'dep'],
     { encoding: 'utf8', maxBuffer: 16 * 1024 * 1024 }));
@@ -15,6 +15,7 @@ function readRoster(file, local) {
   return rows.map(([name, year, roll, address, bus, email, password, department], i) => {
     email = email.trim().toLowerCase();
     roll = roll.trim().toUpperCase();
+    if (newPassword) password = newPassword(email, roll);
     if (!/^[1-4]$/.test(year) || !/^\d{1,2}$/.test(bus) || !/^[a-z0-9]+$/i.test(roll)
       || email !== `${roll.toLowerCase()}@kpriet.ac.in` || rolls.has(roll) || emails.has(email)) {
       throw Error(`Invalid or duplicate student on record ${i + 1}`);
@@ -31,6 +32,15 @@ function readRoster(file, local) {
 }
 
 async function importRoster(db, rows, local) {
+  console.log(`Hashing ${rows.length} student passwords before import...`);
+  for (const row of rows) {
+    row.hash = await bcrypt.hash(row.password, 10);
+    delete row.password;
+  }
+  await saveStudents(db, rows, local);
+}
+
+async function saveStudents(db, rows, local, inTransaction = false) {
   const buses = await db.query(`SELECT b.id, b.bus_number, r.stops FROM buses b
     LEFT JOIN routes r ON r.id = b.route_id WHERE b.is_active`);
   const existing = await db.query(`SELECT s.user_id, s.roll_number, s.portal_email, s.local_test, u.role
@@ -49,13 +59,8 @@ async function importRoster(db, rows, local) {
     row.stop = stop?.name;
     row.stop_order = stop?.order;
   }
-  console.log(`Hashing ${rows.length} student passwords before import...`);
-  for (const row of rows) {
-    row.hash = await bcrypt.hash(row.password, 10);
-    delete row.password;
-  }
 
-  await db.query('BEGIN');
+  if (!inTransaction) await db.query('BEGIN');
   try {
     // Archive only the five seeded identities. Never attach a new profile to an old session.
     await db.query(`UPDATE users SET is_active = false WHERE role = 'STUDENT'
@@ -81,12 +86,12 @@ async function importRoster(db, rows, local) {
         department = EXCLUDED.department, address_location = EXCLUDED.address_location,
         selected_bus_id = EXCLUDED.selected_bus_id, boarding_stop = EXCLUDED.boarding_stop,
         boarding_stop_order = EXCLUDED.boarding_stop_order, updated_at = NOW()`, [local]);
-    await db.query('COMMIT');
+    if (!inTransaction) await db.query('COMMIT');
   } catch (err) {
-    await db.query('ROLLBACK');
+    if (!inTransaction) await db.query('ROLLBACK');
     throw err;
   }
-  console.log(`Imported ${rows.length} students. ${rows.filter(r => !r.stop).length} need a boarding stop selected.`);
+  if (!inTransaction) console.log(`Imported ${rows.length} students. ${rows.filter(r => !r.stop).length} need a boarding stop selected.`);
 }
 
 async function main() {
@@ -134,4 +139,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { importRoster };
+module.exports = { importRoster, readRoster, saveStudents };

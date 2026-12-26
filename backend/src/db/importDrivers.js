@@ -4,7 +4,12 @@ const path = require('node:path');
 const bcrypt = require('bcryptjs');
 const pool = require('./pool');
 
-async function importDrivers(db, rows) {
+function readDrivers(file) {
+  return JSON.parse(execFileSync('python', [path.join(__dirname, 'readRoster.py'), file,
+    'driver id', 'account', 'password', 'name', 'substitute or not', 'assigned bus'], { encoding: 'utf8' }));
+}
+
+async function prepareDrivers(rows, newPassword) {
   const codes = new Set();
   const accounts = new Set();
   const buses = new Set();
@@ -21,10 +26,19 @@ async function importDrivers(db, rows) {
     codes.add(code);
     accounts.add(account);
     if (main) buses.add(bus);
-    roster.push({ code, account, name: name.trim(), bus: main ? bus : null, hash: await bcrypt.hash(password, 10) });
+    const secret = newPassword ? newPassword(account, code) : password;
+    roster.push({ code, account, name: name.trim(), bus: main ? bus : null, hash: await bcrypt.hash(secret, 10) });
   }
   if (!buses.size) throw Error('No main drivers in workbook');
-  await db.query('BEGIN');
+  return roster;
+}
+
+async function importDrivers(db, rows) {
+  return saveDrivers(db, await prepareDrivers(rows), true);
+}
+
+async function saveDrivers(db, roster, local, inTransaction = false) {
+  if (!inTransaction) await db.query('BEGIN');
   try {
     for (const { code, account, name, bus, hash } of roster) {
       const { rows: matches } = await db.query(`
@@ -49,11 +63,11 @@ async function importDrivers(db, rows) {
         await db.query('UPDATE drivers SET name = $1 WHERE user_id = $2', [name, id]);
       }
       await db.query(`UPDATE users SET driver_code = $1, driver_account = $2, password_hash = $3,
-        name = $4, updated_at = NOW() WHERE id = $5`, [code, account, hash, name, id]);
+        name = $4, driver_local_test = $6, updated_at = NOW() WHERE id = $5`, [code, account, hash, name, id, local]);
     }
-    await db.query('COMMIT');
+    if (!inTransaction) await db.query('COMMIT');
   } catch (err) {
-    await db.query('ROLLBACK');
+    if (!inTransaction) await db.query('ROLLBACK');
     throw err;
   }
   return roster.length;
@@ -65,8 +79,7 @@ async function main() {
     throw Error('Workbook driver passwords are for local testing only');
   }
   const file = process.argv[2] || path.resolve(__dirname, "../../../Driver's database.xlsx");
-  const rows = JSON.parse(execFileSync('python', [path.join(__dirname, 'readRoster.py'), file,
-    'driver id', 'account', 'password', 'name', 'substitute or not', 'assigned bus'], { encoding: 'utf8' }));
+  const rows = readDrivers(file);
   const db = await pool.getDb();
   const client = db.connect ? await db.connect() : db;
   try {
@@ -85,4 +98,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { importDrivers };
+module.exports = { importDrivers, readDrivers, prepareDrivers, saveDrivers };

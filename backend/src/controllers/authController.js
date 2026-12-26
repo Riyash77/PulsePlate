@@ -19,7 +19,8 @@ const signIn = async (req, res, studentPortal) => {
            AND u.role = 'STUDENT' AND u.is_active`, [address, address.toUpperCase()])
       : await pool.query(
         `SELECT u.id, u.password_hash, u.role, u.name, u.phone,
-                COALESCE(u.driver_account, u.email) AS email, u.driver_code IS NOT NULL AS local_test
+                COALESCE(u.driver_account, u.email) AS email,
+                (u.driver_code IS NOT NULL AND u.driver_local_test) AS local_test
          FROM users u WHERE u.role <> 'STUDENT' AND u.is_active AND
           ((u.driver_code IS NULL AND u.email = $1) OR
            (u.role = 'DRIVER' AND (u.driver_account = $1 OR u.driver_code = $2)

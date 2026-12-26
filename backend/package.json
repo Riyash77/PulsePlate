@@ -8,7 +8,8 @@
     "dev": "nodemon src/index.js",
     "setup-db": "node src/db/setup.js",
     "import-students": "node src/db/importStudents.js",
-    "import-drivers": "node src/db/importDrivers.js"
+    "import-drivers": "node src/db/importDrivers.js",
+    "prepare-render": "node src/db/prepareRender.js"
   },
   "keywords": [
     "kpriet",
