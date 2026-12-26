@@ -53,6 +53,11 @@ npm run dev
 
 ### Student roster login
 
+For local sign-in, select the two adjacent cells in one workbook row: **G:H**
+for students (Gmail account and Password) or **D:E** for drivers (Account and
+Password). Copy once, paste into the first field on the matching portal and
+choose **Sign In**. The password is case-sensitive. Clear the clipboard afterward.
+
 The student portal uses `POST /api/auth/student-login`, not the staff login.
 Set `VITE_MOCK_MODE=false` and `VITE_API_URL=http://localhost:5000` for local use.
 Keep workbooks private; never publish them in Git, static assets, or a frontend bundle.

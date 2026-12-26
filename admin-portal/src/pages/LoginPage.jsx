@@ -12,6 +12,20 @@ export default function LoginPage() {
   const { login } = useAuth();
   const navigate = useNavigate();
 
+  const pasteAccount = (event) => {
+    const text = event.clipboardData.getData('text/plain').replace(/[\r\n]+$/, '');
+    if (!/[\t\r\n]/.test(text)) return;
+    event.preventDefault();
+    const cells = text.split('\t');
+    if (cells.length !== 2 || /[\r\n]/.test(text) || !cells[0].trim() || !cells[1]) {
+      toast.error('Copy only Account and Password from one driver row.');
+      return;
+    }
+    setShowPass(false);
+    setEmail(cells[0].trim());
+    setPassword(cells[1]);
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     setLoading(true);
@@ -24,10 +38,9 @@ export default function LoginPage() {
       }
       toast.success(`Welcome, ${user.name}!`);
     } catch (err) {
-      const msg = err.response?.data?.error 
-        || (err.code === 'ERR_NETWORK' || !err.response 
-            ? 'Backend API server not reachable on port 5000. Please start backend!' 
-            : 'Invalid email or password');
+      const msg = err.response?.status === 401
+        ? 'Check your staff or driver account and password. Students must use the student portal.'
+        : err.response?.data?.error || 'Cannot reach the sign-in service. Please try again.';
       toast.error(msg);
     } finally {
       setLoading(false);
@@ -57,7 +70,7 @@ export default function LoginPage() {
       <section className="access">
         <small>Staff & driver portal</small>
         <h2>Welcome back</h2>
-        <p>Sign in with your transport account.</p>
+        <p>Drivers: copy Account and Password together from one Excel row and paste into the first field. Staff can enter their email and password below.</p>
         <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
           <div className="form-group">
             <label className="form-label" htmlFor="email">Staff email, driver account or driver ID</label>
@@ -67,6 +80,7 @@ export default function LoginPage() {
                 className="form-input"
                 id="email" autoComplete="username" type="text"
                 placeholder="Email or driver ID"
+                onPaste={pasteAccount}
                 value={email}
                 onChange={e => setEmail(e.target.value)}
                 style={{ paddingLeft: '40px' }}
