@@ -1,0 +1,16 @@
+{
+  "name": "pulse-plate-student-app",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": {
+    "build": "npm --prefix ../student-portal run build -- --mode app --outDir ../student-app/www --emptyOutDir",
+    "sync": "npm run build && cap sync android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^9.2.1",
+    "@capacitor/core": "^9.2.1"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^9.2.1"
+  }
+}

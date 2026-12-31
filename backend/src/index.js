@@ -5,6 +5,7 @@ const { Server } = require('socket.io');
 const cors = require('cors');
 const helmet = require('helmet');
 const morgan = require('morgan');
+const { authenticateSocket } = require('./middlewares/auth');
 
 const app = express();
 const server = http.createServer(app);
@@ -16,6 +17,8 @@ const allowedOrigins = [
   'http://localhost:3000',
   'http://localhost:5173',
   'http://localhost:5174',
+  'https://localhost',      // Android app
+  'capacitor://localhost',  // iOS app
 ];
 
 // Dynamically allow ngrok / cloudflare tunnel / Vercel / Render / local-network origins
@@ -56,6 +59,7 @@ const io = new Server(server, {
   },
 });
 
+io.use(authenticateSocket);
 io.on('connection', (socket) => {
   console.log(`⚡ Socket connected: ${socket.id}`);
   socket.on('disconnect', () => {

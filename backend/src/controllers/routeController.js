@@ -1,4 +1,5 @@
 const pool = require('../db/pool');
+const { formatTime } = require('../lib/campusTime');
 
 // GET /api/routes
 const getAllRoutes = async (req, res) => {
@@ -64,7 +65,7 @@ const getRouteETA = async (req, res) => {
       return {
         ...stop,
         eta: eta.toISOString(),
-        eta_formatted: eta.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }),
+        eta_formatted: formatTime(eta),
         minutes_from_now: Math.round((etaMs - now.getTime()) / 60000),
       };
     });

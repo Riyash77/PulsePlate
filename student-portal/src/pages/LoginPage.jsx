@@ -31,7 +31,7 @@ export default function LoginPage() {
     setLoading(true);
     try {
       const user = await login(email.trim(), password);
-      navigate('/');
+      navigate('/', { replace: true });
       toast.success(`Welcome, ${user.name}!`);
     } catch (err) {
       const msg = err.response?.status === 401

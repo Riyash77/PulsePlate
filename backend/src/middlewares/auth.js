@@ -2,6 +2,11 @@ const jwt = require('jsonwebtoken');
 const pool = require('../db/pool');
 require('dotenv').config();
 
+const isActive = async (user) => {
+  const result = await pool.query('SELECT 1 FROM users WHERE id = $1 AND role = $2 AND is_active', [user.id, user.role]);
+  return result.rows.length > 0;
+};
+
 const authenticate = async (req, res, next) => {
   const authHeader = req.headers.authorization;
   if (!authHeader || !authHeader.startsWith('Bearer ')) {
@@ -14,15 +19,24 @@ const authenticate = async (req, res, next) => {
   } catch (err) {
     return res.status(401).json({ error: 'Invalid or expired token' });
   }
-  if (req.user.role === 'ADMIN') {
-    try {
-      const result = await pool.query("SELECT 1 FROM users WHERE id = $1 AND role = 'ADMIN' AND is_active", [req.user.id]);
-      if (!result.rows.length) return res.status(401).json({ error: 'Inactive account' });
-    } catch (err) {
-      return next(err);
-    }
+  try {
+    if (!await isActive(req.user)) return res.status(401).json({ error: 'Inactive account' });
+  } catch (err) {
+    return next(err);
   }
   next();
+};
+
+const authenticateSocket = async (socket, next) => {
+  try {
+    const user = jwt.verify(socket.handshake.auth?.token, process.env.JWT_SECRET);
+    if (!await isActive(user)) throw new Error('Inactive account');
+    socket.join(`user:${user.id}`);
+    if (['AO', 'ADMIN'].includes(user.role)) socket.join('staff');
+    next();
+  } catch {
+    next(new Error('Unauthorized'));
+  }
 };
 
 const authorize = (...roles) => (req, res, next) => {
@@ -32,4 +46,4 @@ const authorize = (...roles) => (req, res, next) => {
   next();
 };
 
-module.exports = { authenticate, authorize };
+module.exports = { authenticate, authenticateSocket, authorize };

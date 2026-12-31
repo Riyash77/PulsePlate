@@ -1,4 +1,5 @@
 const pool = require('../db/pool');
+const notifyBus = require('../lib/notifyBus');
 
 // GET /api/route-changes
 const getRouteChanges = async (req, res) => {
@@ -44,8 +45,14 @@ const getRouteChanges = async (req, res) => {
 const createRouteChange = async (req, res) => {
   try {
     const { bus_id, requested_route_id, reason } = req.body;
-    const driverResult = await pool.query('SELECT id FROM drivers WHERE user_id = $1', [req.user.id]);
+    const driverResult = await pool.query('SELECT id, assigned_bus_id FROM drivers WHERE user_id = $1', [req.user.id]);
     if (driverResult.rows.length === 0) return res.status(400).json({ error: 'Driver profile not found' });
+    const assignedBus = driverResult.rows[0].assigned_bus_id;
+    if (!assignedBus) return res.status(400).json({ error: 'No bus is assigned to you. Contact the transport office.' });
+    if (bus_id !== assignedBus) return res.status(403).json({ error: 'You can only submit requests for your assigned bus' });
+    if (!requested_route_id || typeof reason !== 'string' || !reason.trim()) {
+      return res.status(400).json({ error: 'A route and reason are required' });
+    }
 
     const busResult = await pool.query('SELECT route_id FROM buses WHERE id = $1', [bus_id]);
     if (busResult.rows.length === 0) return res.status(404).json({ error: 'Bus not found' });
@@ -57,7 +64,7 @@ const createRouteChange = async (req, res) => {
     );
 
     const io = req.app.get('io');
-    if (io) io.emit('new_route_change_request', result.rows[0]);
+    if (io) io.to('staff').emit('new_route_change_request', result.rows[0]);
 
     res.status(201).json(result.rows[0]);
   } catch (err) {
@@ -84,14 +91,25 @@ const reviewRouteChange = async (req, res) => {
 
     if (result.rows.length === 0) return res.status(404).json({ error: 'Request not found' });
 
+    const rc = result.rows[0];
+    const io = req.app.get('io');
+    if (io) {
+      const driver = await pool.query('SELECT user_id FROM drivers WHERE id = $1', [rc.driver_id]);
+      io.to('staff').to(`user:${driver.rows[0]?.user_id}`).emit('route_change_reviewed', { id, status });
+    }
+
     // If approved, update bus route
     if (status === 'APPROVED') {
-      const rc = result.rows[0];
       await pool.query(
         'UPDATE buses SET route_id = $1, updated_at = NOW() WHERE id = $2',
         [rc.requested_route_id, rc.bus_id]
       );
-      const io = req.app.get('io');
+      const info = await pool.query(`SELECT b.bus_number, r.route_name FROM buses b
+        JOIN routes r ON r.id = b.route_id WHERE b.id = $1`, [rc.bus_id]);
+      if (info.rows.length) {
+        await notifyBus(rc.bus_id, 'ROUTE_CHANGE', `${info.rows[0].bus_number} route changed`,
+          `Your bus now runs on ${info.rows[0].route_name}. Check that your boarding stop is still on the route.`);
+      }
       if (io) io.emit('route_changed', { busId: rc.bus_id, newRouteId: rc.requested_route_id });
     }
 

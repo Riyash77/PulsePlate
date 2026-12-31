@@ -7,7 +7,7 @@ const API_BASE = (rawUrl && !rawUrl.includes('PLACEHOLDER'))
 
 const api = axios.create({
   baseURL: `${API_BASE}/api`,
-  timeout: 8000,
+  timeout: 60000, // The hosted backend can take a while to wake up
 });
 
 // Enable mock mode if explicitly requested

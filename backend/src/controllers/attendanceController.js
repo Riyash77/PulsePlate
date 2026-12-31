@@ -1,4 +1,6 @@
 const pool = require('../db/pool');
+const { formatTime, minutesOfDay } = require('../lib/campusTime');
+const notifyBus = require('../lib/notifyBus');
 
 // GET /api/attendance - Get all logs (with filter)
 const getAttendanceLogs = async (req, res) => {
@@ -89,11 +91,7 @@ const logAttendance = async (req, res) => {
 
     // Calculate punctuality score for morning entry
     if (event_type === 'ENTRY') {
-      const now = new Date();
-      const hours = now.getHours();
-      const minutes = now.getMinutes();
-      const totalMinutes = hours * 60 + minutes;
-      const windowStart = 8 * 60; // 8:00
+      const totalMinutes = minutesOfDay(new Date());
       const windowEnd = 8 * 60 + 45; // 8:45
 
       let score = 100;
@@ -128,6 +126,11 @@ const logAttendance = async (req, res) => {
       [bus_id]
     );
     const bus = busInfo.rows[0];
+
+    const entered = event_type === 'ENTRY';
+    await notifyBus(bus_id, entered ? 'BUS_ENTRY' : 'BUS_EXIT',
+      `${bus.bus_number} ${entered ? 'reached' : 'left'} campus`,
+      `Your bus ${entered ? 'entered' : 'left'} the KPRIET campus at ${formatTime(new Date())}.`);
 
     // Emit socket event
     const io = req.app.get('io');

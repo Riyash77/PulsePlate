@@ -11,9 +11,9 @@ const getAllDrivers = async (req, res) => {
       FROM drivers d
       LEFT JOIN buses b ON d.assigned_bus_id = b.id
       LEFT JOIN routes r ON b.route_id = r.id
-      WHERE d.is_active = true
+      WHERE d.is_active = true AND ($1::uuid IS NULL OR d.user_id = $1)
       ORDER BY d.name
-    `);
+    `, [req.user.role === 'DRIVER' ? req.user.id : null]);
     res.json(result.rows);
   } catch (err) {
     res.status(500).json({ error: 'Server error' });
@@ -86,7 +86,7 @@ const logVerification = async (req, res) => {
     const io = req.app.get('io');
     if (io && (!face_verified || drowsiness_detected || !seatbelt_detected)) {
       const busInfo = await pool.query('SELECT bus_number FROM buses WHERE id = $1', [bus_id]);
-      io.emit('safety_alert', {
+      io.to('staff').emit('safety_alert', {
         busId: bus_id,
         busNumber: busInfo.rows[0]?.bus_number,
         faceVerified: face_verified,

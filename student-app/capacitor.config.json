@@ -1,0 +1,8 @@
+{
+  "appId": "in.ac.kpriet.pulseplate.student",
+  "appName": "Pulse Plate Student",
+  "webDir": "www",
+  "plugins": {
+    "SystemBars": { "style": "DARK" }
+  }
+}

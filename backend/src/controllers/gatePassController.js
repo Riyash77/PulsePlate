@@ -42,8 +42,12 @@ const getGatePasses = async (req, res) => {
 const createGatePass = async (req, res) => {
   try {
     const { bus_id, reason, request_type, exit_time, expected_return } = req.body;
-    const driverResult = await pool.query('SELECT id FROM drivers WHERE user_id = $1', [req.user.id]);
+    const driverResult = await pool.query('SELECT id, assigned_bus_id FROM drivers WHERE user_id = $1', [req.user.id]);
     if (driverResult.rows.length === 0) return res.status(400).json({ error: 'Driver profile not found' });
+    const assignedBus = driverResult.rows[0].assigned_bus_id;
+    if (!assignedBus) return res.status(400).json({ error: 'No bus is assigned to you. Contact the transport office.' });
+    if (bus_id !== assignedBus) return res.status(403).json({ error: 'You can only submit requests for your assigned bus' });
+    if (typeof reason !== 'string' || !reason.trim()) return res.status(400).json({ error: 'A reason is required' });
 
     const result = await pool.query(
       `INSERT INTO gate_pass_requests (driver_id, bus_id, reason, request_type, exit_time, expected_return)
@@ -53,7 +57,7 @@ const createGatePass = async (req, res) => {
 
     // Notify admins via socket
     const io = req.app.get('io');
-    if (io) io.emit('new_gate_pass_request', result.rows[0]);
+    if (io) io.to('staff').emit('new_gate_pass_request', result.rows[0]);
 
     res.status(201).json(result.rows[0]);
   } catch (err) {
@@ -81,7 +85,10 @@ const reviewGatePass = async (req, res) => {
     if (result.rows.length === 0) return res.status(404).json({ error: 'Gate pass not found' });
 
     const io = req.app.get('io');
-    if (io) io.emit('gate_pass_reviewed', { id, status });
+    if (io) {
+      const driver = await pool.query('SELECT user_id FROM drivers WHERE id = $1', [result.rows[0].driver_id]);
+      io.to('staff').to(`user:${driver.rows[0]?.user_id}`).emit('gate_pass_reviewed', { id, status });
+    }
 
     res.json(result.rows[0]);
   } catch (err) {

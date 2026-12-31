@@ -1,5 +1,8 @@
 const pool = require('../db/pool');
 
+const hideLicense = (req, { license_number, ...bus }) =>
+  ['AO', 'ADMIN'].includes(req.user.role) ? { ...bus, license_number } : bus;
+
 // GET /api/buses - Get all buses with driver and route info
 const getAllBuses = async (req, res) => {
   try {
@@ -16,7 +19,7 @@ const getAllBuses = async (req, res) => {
       WHERE b.is_active = true
       ORDER BY b.bus_number
     `);
-    res.json(result.rows);
+    res.json(result.rows.map(row => hideLicense(req, row)));
   } catch (err) {
     console.error(err);
     res.status(500).json({ error: 'Server error' });
@@ -40,7 +43,7 @@ const getBusById = async (req, res) => {
       WHERE b.id = $1
     `, [id]);
     if (result.rows.length === 0) return res.status(404).json({ error: 'Bus not found' });
-    res.json(result.rows[0]);
+    res.json(hideLicense(req, result.rows[0]));
   } catch (err) {
     res.status(500).json({ error: 'Server error' });
   }

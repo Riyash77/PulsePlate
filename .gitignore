@@ -29,6 +29,12 @@ dist/
 build/
 */build/
 
+# Android signing keys
+*.p12
+*.jks
+*.keystore
+keystore.properties
+
 # Tunnel binaries and credentials
 tunnel/ngrok.exe
 tunnel/ngrok.zip

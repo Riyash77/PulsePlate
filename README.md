@@ -153,6 +153,10 @@ editing the workbook. A changed bus assignment for an existing ID requires revie
 
 ---
 
+## Mobile Apps
+
+Android apps for students and drivers are in `downloads/`. See [MOBILE-APPS.md](MOBILE-APPS.md) to install or build them.
+
 ## System Architecture
 
 ```
@@ -210,6 +214,9 @@ SBAMS/
 ├── backend/           # Node.js + Express API (port 5000)
 ├── admin-portal/      # React Admin UI (port 3001)
 ├── student-portal/    # React Student PWA (port 3002)
+├── student-app/       # Android project for the student portal
+├── driver-app/        # React + Android driver app
+├── downloads/         # Installable APKs
 ├── ai-module/         # Python AI simulator
 └── database/          # schema.sql + seed.sql
 ```

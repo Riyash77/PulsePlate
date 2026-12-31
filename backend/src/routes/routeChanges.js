@@ -4,6 +4,7 @@ const { getRouteChanges, createRouteChange, reviewRouteChange } = require('../co
 const { authenticate, authorize } = require('../middlewares/auth');
 
 router.use(authenticate);
+router.use(authorize('AO', 'ADMIN', 'DRIVER'));
 
 router.get('/', getRouteChanges);
 router.post('/', authorize('DRIVER'), createRouteChange);

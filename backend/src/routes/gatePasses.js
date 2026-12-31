@@ -4,6 +4,7 @@ const { getGatePasses, createGatePass, reviewGatePass } = require('../controller
 const { authenticate, authorize } = require('../middlewares/auth');
 
 router.use(authenticate);
+router.use(authorize('AO', 'ADMIN', 'DRIVER'));
 
 router.get('/', getGatePasses);
 router.post('/', authorize('DRIVER'), createGatePass);

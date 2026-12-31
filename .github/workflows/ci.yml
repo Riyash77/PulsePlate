@@ -17,7 +17,7 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '22'
 
       # ── Backend Checks ──
       - name: Install Backend Dependencies
@@ -30,6 +30,10 @@ jobs:
           node -c src/index.js
           node -c src/db/pool.js
           node -c src/db/setup.js
+
+      - name: Test Backend
+        working-directory: backend
+        run: node --test --test-force-exit test/*.test.js
 
       # ── Admin Portal Build Test ──
       - name: Install Admin Portal Dependencies
@@ -51,4 +55,13 @@ jobs:
         working-directory: student-portal
         env:
           VITE_API_URL: https://pulseplate-backend.onrender.com
+        run: npm run build
+
+      # ── Mobile App Web Builds ──
+      - name: Build Driver App
+        working-directory: driver-app
+        run: npm ci && npm run build
+
+      - name: Build Student App
+        working-directory: student-app
         run: npm run build

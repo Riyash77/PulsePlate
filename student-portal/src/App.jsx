@@ -68,9 +68,15 @@ function TopNav() {
 }
 
 function ProtectedLayout() {
-  const { user, loading } = useAuth();
+  const { user, loading, offline, retry } = useAuth();
 
   if (loading) return <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: '100vh' }}><div className="spinner" /></div>;
+  if (offline) return (
+    <div className="center" style={{ minHeight: '100vh' }} role="alert">
+      <p>Cannot reach Pulse Plate. Check your internet connection.</p>
+      <button className="btn btn-ghost" onClick={retry}>Try again</button>
+    </div>
+  );
   if (!user) return <Navigate to="/login" replace />;
   if (user.role !== 'STUDENT') return <Navigate to="/login" replace />;
 
@@ -88,6 +94,7 @@ export default function App() {
       <BrowserRouter>
         <Toaster
           position="top-center"
+          containerStyle={{ top: 'calc(16px + var(--safe-top))' }}
           toastOptions={{
             style: {
               background: '#141428',

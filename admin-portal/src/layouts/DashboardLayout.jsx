@@ -16,7 +16,7 @@ export default function DashboardLayout() {
 
   useEffect(() => {
     if (!user) return;
-    const socket = io(SOCKET_URL, { autoConnect: !MOCK_MODE });
+    const socket = io(SOCKET_URL, { autoConnect: !MOCK_MODE, auth: { token: localStorage.getItem('pp_token') } });
     socket.on('connect', () => setConnected(true));
     socket.on('disconnect', () => setConnected(false));
 

@@ -4,6 +4,7 @@ const { getAttendanceLogs, getTodayAttendance, logAttendance } = require('../con
 const { authenticate, authorize } = require('../middlewares/auth');
 
 router.use(authenticate);
+router.use(authorize('AO', 'ADMIN'));
 
 router.get('/today', getTodayAttendance);
 router.get('/', getAttendanceLogs);

@@ -43,7 +43,7 @@ export default function HomePage() {
   useEffect(() => {
     fetchProfile();
     if (MOCK_MODE) return;
-    const socket = io(SOCKET_URL);
+    const socket = io(SOCKET_URL, { auth: { token: localStorage.getItem('sp_token') } });
 
     socket.on('attendance_update', ({ bus }) => {
       if (bus.id === busId.current) {

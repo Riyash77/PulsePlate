@@ -1,0 +1,8 @@
+{
+  "appId": "in.ac.kpriet.pulseplate.driver",
+  "appName": "Pulse Plate Driver",
+  "webDir": "dist",
+  "plugins": {
+    "SystemBars": { "style": "DARK" }
+  }
+}
